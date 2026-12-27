@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>אמת או פייק — לביא חוגג 9</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #fbf7ee;
+      --dot: #e6dcc7;
+      --card: #ffffff;
+      --navy: #111827;
+      --yellow: #ffd13b;
+      --yellow-shadow: #d9a400;
+      --teal: #18b89b;
+      --teal-shadow: #0d8b74;
+      --coral: #ff6b5b;
+      --coral-shadow: #cf4334;
+      --sky: #5cc8ff;
+      --pink: #ff8ec7;
+      --muted: #4b5563;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Rubik', system-ui, -apple-system, sans-serif;
+      color: var(--navy);
+      background-color: var(--cream);
+      background-image: radial-gradient(var(--dot) 1.6px, transparent 1.6px);
+      background-size: 22px 22px;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    .num { unicode-bidi: isolate; }
+    .wrap {
+      width: min(960px, 100%);
+      background: var(--card);
+      border: 4px solid var(--navy);
+      border-radius: 30px;
+      padding: 28px 30px 32px;
+      box-shadow: 0 10px 0 var(--navy);
+      position: relative;
+      z-index: 2;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill {
+      background: #f3f4f6;
+      border: 3px solid var(--navy);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 3px 0 var(--navy);
+    }
+    .pill.yellow { background: var(--yellow); }
+    .pill.sky { background: var(--sky); }
+    .btn-ghost {
+      background: #fff;
+      color: var(--navy);
+      border: 3px solid var(--navy);
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--navy);
+    }
+    .btn-ghost:active, button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--navy); }
+    .header-center {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--yellow);
+      border: 3.5px solid var(--navy);
+      border-radius: 20px;
+      padding: 8px 18px;
+      font-weight: 900;
+      font-size: 16px;
+      box-shadow: 0 5px 0 var(--navy);
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(30px, 4.6vw, 48px);
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(16px, 2.2vw, 20px);
+      font-weight: 700;
+    }
+    .progress-track {
+      height: 16px;
+      background: #eef2f7;
+      border: 3px solid var(--navy);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 18px 0 22px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), var(--yellow), var(--coral));
+      transition: width 0.35s ease;
+    }
+    .q-card {
+      background: #fff9e6;
+      border: 3.5px solid var(--navy);
+      border-radius: 26px;
+      padding: 34px 26px;
+      min-height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: clamp(24px, 3.5vw, 38px);
+      line-height: 1.42;
+      font-weight: 900;
+      box-shadow: 0 7px 0 var(--navy);
+      margin-bottom: 22px;
+    }
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .choice-btn {
+      border: 3.5px solid var(--navy);
+      border-radius: 22px;
+      padding: 20px 18px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: clamp(22px, 3vw, 30px);
+      cursor: pointer;
+      color: var(--navy);
+    }
+    .btn-fact {
+      background: var(--teal);
+      color: #fff;
+      box-shadow: 0 7px 0 var(--navy);
+    }
+    .btn-fake {
+      background: var(--coral);
+      color: #fff;
+      box-shadow: 0 7px 0 var(--navy);
+    }
+    .reveal {
+      margin-top: 20px;
+      padding: 20px 22px;
+      border-radius: 20px;
+      border: 3px solid var(--navy);
+      font-size: clamp(19px, 2.4vw, 24px);
+      font-weight: 800;
+      line-height: 1.45;
+      display: none;
+      box-shadow: 0 5px 0 var(--navy);
+    }
+    .reveal.ok { background: #dcfce7; }
+    .reveal.no { background: #ffe4e6; }
+    .next-row {
+      margin-top: 16px;
+      display: none;
+    }
+    .btn-next {
+      width: 100%;
+      background: var(--yellow);
+      color: var(--navy);
+      border: 3.5px solid var(--navy);
+      border-radius: 20px;
+      padding: 16px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 22px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 var(--navy);
+    }
+    .end-box {
+      text-align: center;
+      display: none;
+      padding: 16px 8px;
+    }
+    .end-score {
+      display: inline-block;
+      background: var(--pink);
+      border: 4px solid var(--navy);
+      border-radius: 24px;
+      padding: 12px 28px;
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 900;
+      box-shadow: 0 7px 0 var(--navy);
+      margin: 14px 0 18px;
+    }
+    .btn-restart {
+      background: var(--teal);
+      color: #fff;
+      border: 3.5px solid var(--navy);
+      border-radius: 20px;
+      padding: 16px 30px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 21px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 var(--navy);
+    }
+    .hint {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    #confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    @media (max-width: 680px) {
+      .choices { grid-template-columns: 1fr; }
+      .wrap { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="wrap">
+    <div class="top-bar">
+      <div class="pills">
+        <div class="pill" id="qCounter">שאלה 1 / 10</div>
+        <div class="pill yellow" id="scoreBadge">ניקוד כיתה: 0</div>
+        <div class="pill sky" id="timerBadge">טיימר: כבוי</div>
+      </div>
+      <div class="pills">
+        <button class="btn-ghost" id="toggleTimerBtn" type="button">⏱️ טיימר 15 שנ'</button>
+        <button class="btn-ghost" id="fsBtn" type="button">🖥️ מסך מלא (F)</button>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div class="logo-badge">⚽ 🎮 מהדורת יום הולדת כיתתית</div>
+      <h1>אמת או פייק — לביא חוגג 9!</h1>
+      <p class="sub">6 עובדות נכונות ו-4 פייק · הכיתה מצביעה, המורה לוחצת</p>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div id="gameArea">
+      <div class="q-card" id="questionText"></div>
+      <div class="choices">
+        <button class="choice-btn btn-fact" id="factBtn" type="button">✓ אמת (1)</button>
+        <button class="choice-btn btn-fake" id="fakeBtn" type="button">✗ פייק (2)</button>
+      </div>
+      <div class="reveal" id="revealBox"></div>
+      <div class="next-row" id="nextRow">
+        <button class="btn-next" id="nextBtn" type="button">לשאלה הבאה (רווח)</button>
+      </div>
+    </div>
+
+    <div class="end-box" id="endArea">
+      <h2>🎉 סיימתם את המשחק לכבוד לביא!</h2>
+      <div class="end-score" id="finalScore"></div>
+      <p class="sub" id="finalMsg"></p>
+      <div style="margin-top:20px;">
+        <button class="btn-restart" id="restartBtn" type="button">שחקו שוב מההתחלה</button>
+      </div>
+    </div>
+
+    <div class="hint">קיצורי מקלדת: <b>1</b> אמת · <b>2</b> פייק · <b>רווח / Enter</b> הבא · <b>F</b> מסך מלא</div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        q: 'לביא צייר ציור קיר גדול בחדר שלו של מריו ולואיג\'י בגיל <span class="num">7.5</span>.',
+        isFact: true,
+        note: 'אמת! בזמן המלחמה לביא רצה טפט מריו על הקיר, ואמא הציעה שיצייר על הקיר במקום טפט.'
+      },
+      {
+        q: 'בגיל <span class="num">8</span> לביא הרכיב לגו של <span class="num">1,200</span> חלקים לבד.',
+        isFact: true,
+        note: 'אמת! לגו של מריו רוכב על יושי — פרויקט רציני לגמרי.'
+      },
+      {
+        q: 'לביא גר ב-<span class="num">3</span> ערים ב-<span class="num">9</span> שנות חייו: ראשון לציון, קצרין וחריש.',
+        isFact: true,
+        note: 'אמת! מסע של שלוש ערים עד גיל 9.'
+      },
+      {
+        q: 'ללביא יש אחות בת <span class="num">25</span> שקוראים לה ירין והיא גרה באזור תל אביב.',
+        isFact: true,
+        note: 'אמת! אחות גדולה שגרה במרכז.'
+      },
+      {
+        q: 'לביא נולד בשם אחר ושינה את השם שלו בגיל <span class="num">5</span>.',
+        isFact: false,
+        note: 'פייק! לביא הוא לביא מההתחלה.'
+      },
+      {
+        q: 'לביא יודע לדבר ספרדית שוטפת.',
+        isFact: false,
+        note: 'פייק! אולי כמה מילים בפיפ"א, אבל לא ספרדית.'
+      },
+      {
+        q: 'לביא התחפש ליושי ממריו לפני שנתיים.',
+        isFact: false,
+        note: 'פייק! לביא התחפש שנתיים למריו, לא ליושי.'
+      },
+      {
+        q: 'לביא יודע לרכב על רולר בליידס.',
+        isFact: false,
+        note: 'פייק! על אופניים וקורקינט כן, רולר בליידס — לא.'
+      },
+      {
+        q: 'לביא לא אוהב לאכול שוקולד וסוכריות, ומעדיף ירקות ואוכל אמיתי.',
+        isFact: true,
+        note: 'אמת! שחקן שמתדלק את עצמו בירקות.'
+      },
+      {
+        q: 'ללביא יש כמה שמות חיבה: לוליש, לול, חמוש ולולו.',
+        isFact: true,
+        note: 'אמת! לכל מצב יש שם חיבה אחר.'
+      }
+    ];
+
+    let index = 0, score = 0, answered = false, timerEnabled = false, timeLeft = 15, timerId = null;
+    const qCounter = document.getElementById("qCounter");
+    const scoreBadge = document.getElementById("scoreBadge");
+    const timerBadge = document.getElementById("timerBadge");
+    const progressFill = document.getElementById("progressFill");
+    const questionText = document.getElementById("questionText");
+    const revealBox = document.getElementById("revealBox");
+    const nextRow = document.getElementById("nextRow");
+    const nextBtn = document.getElementById("nextBtn");
+    const gameArea = document.getElementById("gameArea");
+    const endArea = document.getElementById("endArea");
+
+    function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+    function startTimer() {
+      stopTimer();
+      if (!timerEnabled || answered || index >= QUESTIONS.length) return;
+      timeLeft = 15;
+      timerBadge.textContent = `טיימר: ${timeLeft} שנ'`;
+      timerId = setInterval(() => {
+        timeLeft--;
+        timerBadge.textContent = `טיימר: ${Math.max(0, timeLeft)} שנ'`;
+        if (timeLeft <= 0) { stopTimer(); revealAnswer(null, true); }
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      answered = false;
+      revealBox.style.display = "none";
+      revealBox.className = "reveal";
+      nextRow.style.display = "none";
+
+      if (index >= QUESTIONS.length) {
+        stopTimer();
+        gameArea.style.display = "none";
+        endArea.style.display = "block";
+        progressFill.style.width = "100%";
+        qCounter.textContent = "סיום!";
+        document.getElementById("finalScore").textContent = `${score} / ${QUESTIONS.length} נקודות`;
+        document.getElementById("finalMsg").textContent =
+          score >= 8 ? "אלופי הכיתה! מכירים את לביא כמו שצריך ⚽"
+          : score >= 5 ? "תוצאה יפה מאוד! עוד כמה סיבובים ותהיו מומחים ללביא 🎮"
+          : "לביא הצליח להטעות את הכיתה — ניצחון למומחה הגיימינג!";
+        launchConfetti();
+        return;
+      }
+
+      const item = QUESTIONS[index];
+      qCounter.textContent = `שאלה ${index + 1} / ${QUESTIONS.length}`;
+      progressFill.style.width = `${(index / QUESTIONS.length) * 100}%`;
+      questionText.innerHTML = item.q;
+      nextBtn.textContent = index === QUESTIONS.length - 1 ? "לסיכום המשחק 🎉" : "לשאלה הבאה (רווח)";
+      startTimer();
+    }
+
+    function revealAnswer(choice, timedOut = false) {
+      if (answered || index >= QUESTIONS.length) return;
+      answered = true;
+      stopTimer();
+      const item = QUESTIONS[index];
+      const ok = !timedOut && choice === item.isFact;
+      if (ok) score++;
+      scoreBadge.textContent = `ניקוד כיתה: ${score}`;
+      revealBox.style.display = "block";
+      revealBox.classList.add(ok ? "ok" : "no");
+      const prefix = timedOut ? "נגמר הזמן! " : ok ? "בול! " : "לא הפעם — ";
+      revealBox.textContent = prefix + item.note;
+      nextRow.style.display = "block";
+    }
+
+    document.getElementById("factBtn").onclick = () => revealAnswer(true);
+    document.getElementById("fakeBtn").onclick = () => revealAnswer(false);
+    nextBtn.onclick = () => { index++; renderQuestion(); };
+    document.getElementById("restartBtn").onclick = () => {
+      index = 0; score = 0;
+      scoreBadge.textContent = "ניקוד כיתה: 0";
+      endArea.style.display = "none";
+      gameArea.style.display = "block";
+      renderQuestion();
+    };
+    document.getElementById("toggleTimerBtn").onclick = (e) => {
+      timerEnabled = !timerEnabled;
+      e.target.textContent = timerEnabled ? "כבה טיימר" : "⏱️ טיימר 15 שנ'";
+      if (timerEnabled) startTimer();
+      else { stopTimer(); timerBadge.textContent = "טיימר: כבוי"; }
+    };
+    document.getElementById("fsBtn").onclick = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    };
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "1") revealAnswer(true);
+      if (e.key === "2") revealAnswer(false);
+      if ((e.key === " " || e.key === "Enter") && answered && index < QUESTIONS.length) {
+        e.preventDefault(); index++; renderQuestion();
+      }
+      if (e.key.toLowerCase() === "f") document.getElementById("fsBtn").click();
+    });
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const colors = ["#ff6b5b", "#ffd13b", "#18b89b", "#5cc8ff", "#ff8ec7"];
+      const pieces = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * -canvas.height,
+        r: 7 + Math.random() * 8, d: 2 + Math.random() * 4,
+        color: colors[Math.floor(Math.random() * colors.length)], tilt: Math.random() * 10
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 0.65);
+          p.y += p.d; p.x += Math.sin(frames * 0.05 + p.tilt) * 1.5;
+        });
+        frames++;
+        if (frames < 220) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>

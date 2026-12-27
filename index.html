@@ -1,496 +1,1447 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>אמת או פייק — לביא חוגג 9</title>
-  <style>
-    :root {
-      --bg1: #0b132b;
-      --bg2: #1c2541;
-      --card: #131d36;
-      --pitch: #16a34a;
-      --pitch-dark: #15803d;
-      --mario: #ef4444;
-      --coin: #facc15;
-      --sky: #38bdf8;
-      --fake: #f97316;
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --border: rgba(255,255,255,0.16);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-      color: var(--text);
-      background:
-        repeating-linear-gradient(
-          90deg,
-          rgba(22, 163, 74, 0.14) 0px,
-          rgba(22, 163, 74, 0.14) 90px,
-          rgba(21, 128, 61, 0.14) 90px,
-          rgba(21, 128, 61, 0.14) 180px
-        ),
-        radial-gradient(circle at 20% 10%, #273c75 0%, var(--bg1) 60%);
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      overflow-x: hidden;
-    }
-    .wrap {
-      width: min(980px, 100%);
-      background: rgba(19, 29, 54, 0.96);
-      border: 3px solid var(--border);
-      border-radius: 28px;
-      padding: 32px;
-      box-shadow: 0 28px 70px rgba(0,0,0,0.5);
-      position: relative;
-      z-index: 2;
-    }
-    .header-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-    .pills {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .pill {
-      background: rgba(255,255,255,0.09);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 16px;
-    }
-    .pill.coin {
-      background: rgba(250, 204, 21, 0.18);
-      border-color: rgba(250, 204, 21, 0.5);
-      color: var(--coin);
-    }
-    .pill.timer {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.45);
-      color: var(--sky);
-    }
-    h1 {
-      margin: 0 0 6px;
-      font-size: clamp(30px, 4.5vw, 48px);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .subtitle {
-      margin: 0 0 24px;
-      color: var(--muted);
-      font-size: clamp(17px, 2.2vw, 22px);
-      font-weight: 600;
-    }
-    .progress-track {
-      height: 12px;
-      background: rgba(255,255,255,0.1);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 24px;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--mario), var(--coin), var(--pitch));
-      transition: width 0.35s ease;
-    }
-    .q-card {
-      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
-      border: 2px solid rgba(255,255,255,0.14);
-      border-radius: 24px;
-      padding: 34px 28px;
-      min-height: 185px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-size: clamp(25px, 3.6vw, 40px);
-      line-height: 1.38;
-      font-weight: 900;
-      margin-bottom: 24px;
-    }
-    .choices {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-    }
-    button {
-      border: 0;
-      border-radius: 20px;
-      font-family: inherit;
-      font-weight: 900;
-      cursor: pointer;
-      transition: transform 0.12s ease, filter 0.15s ease;
-    }
-    button:active { transform: scale(0.98); }
-    button:hover { filter: brightness(1.06); }
-    .btn-fact {
-      background: var(--pitch);
-      color: #fff;
-      padding: 24px 20px;
-      font-size: clamp(24px, 3vw, 32px);
-      box-shadow: 0 7px 0 var(--pitch-dark);
-    }
-    .btn-fake {
-      background: var(--fake);
-      color: #fff;
-      padding: 24px 20px;
-      font-size: clamp(24px, 3vw, 32px);
-      box-shadow: 0 7px 0 #c2410c;
-    }
-    .btn-ghost {
-      background: rgba(255,255,255,0.12);
-      color: var(--text);
-      padding: 9px 14px;
-      font-size: 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-    .reveal {
-      margin-top: 22px;
-      padding: 22px 24px;
-      border-radius: 20px;
-      font-size: clamp(20px, 2.5vw, 26px);
-      line-height: 1.45;
-      font-weight: 700;
-      display: none;
-      border: 2px solid transparent;
-    }
-    .reveal.correct {
-      background: rgba(22, 163, 74, 0.2);
-      border-color: rgba(74, 222, 128, 0.55);
-    }
-    .reveal.wrong {
-      background: rgba(249, 115, 22, 0.2);
-      border-color: rgba(251, 146, 60, 0.55);
-    }
-    .next-row {
-      margin-top: 18px;
-      display: none;
-      gap: 12px;
-    }
-    .btn-next {
-      width: 100%;
-      background: var(--coin);
-      color: #0f172a;
-      padding: 18px;
-      font-size: 23px;
-      box-shadow: 0 6px 0 #ca8a04;
-    }
-    .footer-hint {
-      margin-top: 18px;
-      color: var(--muted);
-      font-size: 14px;
-      text-align: center;
-    }
-    .end-box {
-      text-align: center;
-      display: none;
-    }
-    .end-score {
-      font-size: clamp(34px, 5vw, 56px);
-      font-weight: 900;
-      color: var(--coin);
-      margin: 12px 0 18px;
-    }
-    .btn-restart {
-      background: var(--sky);
-      color: #082f49;
-      padding: 18px 32px;
-      font-size: 22px;
-      box-shadow: 0 6px 0 #0284c7;
-    }
-    #confetti {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-    }
-    @media (max-width: 680px) {
-      .choices { grid-template-columns: 1fr; }
-      .wrap { padding: 20px; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>אמת או פייק</title>
+    <meta name="description" content="משחק אמת או פייק משפחתי עם שאלות מפתיעות ומכשילות למגוון גילאים!">
+    <meta property="og:title" content="אמת או פייק">
+    <meta property="og:description" content="משחק אמת או פייק משפחתי עם שאלות מפתיעות ומכשילות למגוון גילאים!">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#FDE047">
+
+    <!-- Favicon & Apple Touch Icon (Custom SVG Logo) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23FFFBEB'/%3E%3Crect x='6' y='6' width='88' height='88' rx='20' fill='%23FDE047' stroke='%230F172A' stroke-width='6'/%3E%3Cline x1='66' y1='66' x2='86' y2='86' stroke='%230F172A' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='46' r='26' fill='%23FFFFFF' stroke='%230F172A' stroke-width='6'/%3E%3Cpath d='M46 20 A26 26 0 0 0 46 72 Z' fill='%232DD4BF'/%3E%3Cpath d='M46 20 A26 26 0 0 1 46 72 Z' fill='%23FB7185'/%3E%3Cline x1='46' y1='20' x2='46' y2='72' stroke='%230F172A' stroke-width='3'/%3E%3Cpath d='M28 47 L34 53 L42 40' fill='none' stroke='%230F172A' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M52 40 L63 51 M63 40 L52 51' fill='none' stroke='%230F172A' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M78 16 L80.5 22 L87 24.5 L80.5 27 L78 33 L75.5 27 L69 24.5 L75.5 22 Z' fill='%23FFFFFF' stroke='%230F172A' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23FDE047'/%3E%3Cline x1='66' y1='66' x2='86' y2='86' stroke='%230F172A' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='46' r='26' fill='%23FFFFFF' stroke='%230F172A' stroke-width='6'/%3E%3Cpath d='M46 20 A26 26 0 0 0 46 72 Z' fill='%232DD4BF'/%3E%3Cpath d='M46 20 A26 26 0 0 1 46 72 Z' fill='%23FB7185'/%3E%3Cline x1='46' y1='20' x2='46' y2='72' stroke='%230F172A' stroke-width='3'/%3E%3Cpath d='M28 47 L34 53 L42 40' fill='none' stroke='%230F172A' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M52 40 L63 51 M63 40 L52 51' fill='none' stroke='%230F172A' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Heebo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Heebo:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'Heebo', 'sans-serif'],
+                        body: ['Heebo', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FFFBEB',
+                        navy: '#0F172A',
+                        teal: '#2DD4BF',
+                        'teal-dark': '#0D9488',
+                        coral: '#FB7185',
+                        'coral-dark': '#E11D48',
+                        sunny: '#FDE047',
+                        'sunny-dark': '#CA8A04',
+                        skyb: '#38BDF8',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            font-family: 'Heebo', sans-serif;
+            color: #0F172A;
+            background-color: #FFFBEB;
+            background-image:
+                radial-gradient(rgba(15, 23, 42, 0.09) 1.8px, transparent 1.8px),
+                radial-gradient(rgba(45, 212, 191, 0.14) 1.8px, #FFFBEB 1.8px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', 'Heebo', sans-serif;
+        }
+
+        /* Neo-Brutalist Cards & Buttons */
+        .neo-card {
+            border: 3px solid #0F172A;
+            box-shadow: 0 7px 0 #0F172A;
+        }
+
+        .neo-card-sm {
+            border: 3px solid #0F172A;
+            box-shadow: 0 4px 0 #0F172A;
+        }
+
+        .neo-btn {
+            border: 3px solid #0F172A;
+            box-shadow: 0 5px 0 #0F172A;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .neo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #0F172A;
+        }
+
+        .neo-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #0F172A;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        @keyframes screenPop {
+            0% { opacity: 0; transform: translateY(14px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .screen-in {
+            animation: screenPop 0.28s cubic-bezier(0.34, 1.45, 0.64, 1) forwards;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-6px) rotate(2deg); }
+        }
+
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+
+        .shake {
+            animation: shakeX 0.35s ease;
+        }
+
+        .confetti {
+            position: fixed;
+            top: -16px;
+            z-index: 90;
+            pointer-events: none;
+            animation: confettiDrop linear forwards;
+        }
+
+        @keyframes confettiDrop {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            85% { opacity: 1; }
+            100% { transform: translateY(106vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
 </head>
-<body>
-  <canvas id="confetti"></canvas>
-  <div class="wrap">
-    <div class="header-bar">
-      <div class="pills">
-        <div class="pill" id="qCounter">שאלה 1 / 10</div>
-        <div class="pill coin" id="scoreBadge">ניקוד כיתה: 0</div>
-        <div class="pill timer" id="timerBadge">טיימר: כבוי</div>
-      </div>
-      <div class="pills">
-        <button class="btn-ghost" id="toggleTimerBtn" type="button">טיימר 15 שנ'</button>
-        <button class="btn-ghost" id="fsBtn" type="button">מסך מלא (F)</button>
-      </div>
+<body class="min-h-screen flex flex-col items-center justify-start">
+
+    <div id="app" class="w-full max-w-[460px] min-h-screen flex flex-col px-4 pt-3 pb-8 relative">
+
+        <!-- Top Bar (Active Game) -->
+        <header id="top-bar" class="hidden w-full mb-3 screen-in">
+            <div class="bg-white neo-card-sm rounded-3xl px-3 py-2 flex items-center justify-between gap-2">
+                <button id="btn-home" type="button" class="w-10 h-10 rounded-2xl bg-cream border-2 border-navy flex items-center justify-center hover:bg-sunny active:translate-y-0.5 shrink-0" title="תפריט ראשי">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10.5L12 3l9 7.5"></path>
+                        <path d="M5 10v10a1 1 0 001 1h12a1 1 0 001-1V10"></path>
+                    </svg>
+                </button>
+
+                <div class="flex-1 px-1">
+                    <div class="flex items-center justify-between text-[11px] font-black mb-1">
+                        <span id="hud-progress" class="text-navy">שאלה 1 / 10</span>
+                        <span id="hud-streak" class="bg-sunny px-2 py-0.5 rounded-full border border-navy text-[10px]">🔥 0</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full border-2 border-navy overflow-hidden">
+                        <div id="hud-bar" class="h-full bg-teal transition-all duration-300" style="width: 10%"></div>
+                    </div>
+                </div>
+
+                <button id="btn-mute" type="button" class="w-10 h-10 rounded-2xl bg-cream border-2 border-navy flex items-center justify-center text-lg active:translate-y-0.5 shrink-0" title="השתקת צלילים">
+                    🔊
+                </button>
+            </div>
+        </header>
+
+        <!-- ========================= -->
+        <!-- SCREEN 1: HOME / SETUP    -->
+        <!-- ========================= -->
+        <main id="screen-home" class="flex-1 flex flex-col gap-3.5 screen-in">
+            <!-- Header Logo -->
+            <div class="text-center pt-1">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-sunny neo-card mb-2 animate-float">
+                    <svg class="w-14 h-14" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="66" y1="66" x2="86" y2="86" stroke="#0F172A" stroke-width="10" stroke-linecap="round"/>
+                        <circle cx="46" cy="46" r="26" fill="#FFFFFF" stroke="#0F172A" stroke-width="6"/>
+                        <path d="M46 20 A26 26 0 0 0 46 72 Z" fill="#2DD4BF"/>
+                        <path d="M46 20 A26 26 0 0 1 46 72 Z" fill="#FB7185"/>
+                        <line x1="46" y1="20" x2="46" y2="72" stroke="#0F172A" stroke-width="3"/>
+                        <path d="M28 47 L34 53 L42 40" fill="none" stroke="#0F172A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M52 40 L63 51 M63 40 L52 51" fill="none" stroke="#0F172A" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M78 14 L80.5 21 L88 23.5 L80.5 26 L78 33 L75.5 26 L68 23.5 L75.5 21 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+
+                <h1 class="font-display text-4xl font-bold text-navy leading-tight drop-shadow-[0_3px_0_#FDE047]">
+                    אמת או פייק
+                </h1>
+                <p class="text-xs font-extrabold text-teal-dark mt-0.5">
+                    המוזרויות של העולם • שאלות מפתיעות ומכשילות
+                </p>
+
+                <!-- Action Pills: Leaderboard & Share -->
+                <div class="flex items-center justify-center gap-2 mt-2.5">
+                    <button id="btn-open-lb" type="button" class="neo-btn bg-sunny text-navy text-xs font-black px-3.5 py-1.5 rounded-full flex items-center gap-1.5">
+                        <span>🏆</span>
+                        <span>טבלת ניצחונות</span>
+                    </button>
+                    <button id="btn-share" type="button" class="neo-btn bg-white text-navy text-xs font-black px-3.5 py-1.5 rounded-full flex items-center gap-1.5">
+                        <span>📤</span>
+                        <span>שתף משחק</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Age Range Filter -->
+            <div class="bg-white neo-card-sm rounded-3xl p-3.5">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-black text-navy/80">למי מתאימות השאלות? (בחירה מרובה)</span>
+                    <button id="btn-age-all" type="button" class="text-[11px] font-black text-teal-dark underline">הכל / משפחתי</button>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" data-age="9" class="age-btn neo-btn rounded-2xl py-2 px-1 text-center bg-sunny">
+                        <div class="text-base leading-none mb-1">🌟</div>
+                        <div class="text-xs font-black text-navy">9+</div>
+                        <div class="text-[10px] font-bold text-navy/70">סקרנים</div>
+                    </button>
+                    <button type="button" data-age="14" class="age-btn neo-btn rounded-2xl py-2 px-1 text-center bg-skyb">
+                        <div class="text-base leading-none mb-1">🎧</div>
+                        <div class="text-xs font-black text-navy">14+</div>
+                        <div class="text-[10px] font-bold text-navy/70">נוער מאתגר</div>
+                    </button>
+                    <button type="button" data-age="18" class="age-btn neo-btn rounded-2xl py-2 px-1 text-center bg-pink-300">
+                        <div class="text-base leading-none mb-1">☕</div>
+                        <div class="text-xs font-black text-navy">18+</div>
+                        <div class="text-[10px] font-bold text-navy/70">מבוגרים</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mode & Dynamic Players -->
+            <div class="bg-white neo-card-sm rounded-3xl p-3.5">
+                <div class="text-xs font-black text-navy/80 mb-2">איך משחקים?</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="mode-coop" type="button" class="neo-btn rounded-2xl p-2.5 text-right bg-sunny">
+                        <div class="text-lg leading-none mb-1">🤝</div>
+                        <div class="font-display font-bold text-sm text-navy">שיתופי</div>
+                        <div class="text-[10px] font-bold text-navy/75">מתייעצים יחד נגד המשחק</div>
+                    </button>
+                    <button id="mode-comp" type="button" class="neo-btn rounded-2xl p-2.5 text-right bg-cream">
+                        <div class="text-lg leading-none mb-1">⚔️</div>
+                        <div class="font-display font-bold text-sm text-navy">תחרותי</div>
+                        <div class="text-[10px] font-bold text-navy/75">תור-תור + טבלת ניצחונות</div>
+                    </button>
+                </div>
+
+                <!-- Dynamic Player Count & Names (2-8) -->
+                <div id="player-setup-box" class="hidden mt-3 pt-3 border-t-2 border-dashed border-navy/15 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-black text-navy/80">כמות משתתפים (2–8):</span>
+                        <div class="flex items-center gap-2 bg-cream px-2 py-1 rounded-2xl border-2 border-navy/20 shrink-0">
+                            <button id="btn-pcount-minus" type="button" class="w-8 h-8 rounded-xl border-2 border-navy bg-white text-navy font-black text-base flex items-center justify-center active:translate-y-0.5">−</button>
+                            <span id="pcount-display" class="font-display font-bold text-base text-navy min-w-[24px] text-center">2</span>
+                            <button id="btn-pcount-plus" type="button" class="w-8 h-8 rounded-xl border-2 border-navy bg-sunny text-navy font-black text-base flex items-center justify-center active:translate-y-0.5">+</button>
+                        </div>
+                    </div>
+                    <div class="text-xs font-black text-navy/75 pt-0.5">שמות המשתתפים:</div>
+                    <div id="player-inputs-grid" class="grid grid-cols-2 gap-2"></div>
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="bg-white neo-card-sm rounded-3xl p-3.5">
+                <div class="text-xs font-black text-navy/80 mb-2">קטגוריה</div>
+                <div id="category-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+            </div>
+
+            <!-- Question Count & Timer -->
+            <div class="bg-white neo-card-sm rounded-3xl p-3.5 grid grid-cols-2 gap-3">
+                <div>
+                    <div class="text-[11px] font-black text-navy/75 mb-1.5">כמה שאלות?</div>
+                    <div class="flex gap-1.5">
+                        <button type="button" data-qcount="10" class="qcount-btn flex-1 py-1.5 rounded-xl border-2 border-navy text-xs font-black bg-sunny">10</button>
+                        <button type="button" data-qcount="20" class="qcount-btn flex-1 py-1.5 rounded-xl border-2 border-navy text-xs font-black bg-cream">20</button>
+                        <button type="button" data-qcount="all" class="qcount-btn flex-1 py-1.5 rounded-xl border-2 border-navy text-xs font-black bg-cream">הכל</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="text-[11px] font-black text-navy/75 mb-1.5">טיימר</div>
+                    <div class="flex gap-1.5">
+                        <button type="button" data-timer="0" class="timer-btn flex-1 py-1.5 rounded-xl border-2 border-navy text-xs font-black bg-sunny">כבוי</button>
+                        <button type="button" data-timer="10" class="timer-btn flex-1 py-1.5 rounded-xl border-2 border-navy text-xs font-black bg-cream">10ש׳</button>
+                        <button type="button" data-timer="20" class="timer-btn flex-1 py-1.5 rounded-xl border-2 border-navy text-xs font-black bg-cream">20ש׳</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seen Counter & Reset History -->
+            <div class="flex items-center justify-between px-1 text-[11px] font-extrabold text-navy/75">
+                <span id="available-counter">0 שאלות חדשות זמינות מתוך 0</span>
+                <button id="btn-reset-history" type="button" class="text-coral-dark underline font-black">אפס היסטוריה</button>
+            </div>
+
+            <!-- Start Button -->
+            <button id="btn-start" type="button" class="w-full neo-btn bg-teal hover:bg-[#3ee0cc] text-navy font-display font-bold text-2xl py-4 rounded-3xl flex items-center justify-center gap-2 mt-1">
+                <span>יאללה, מתחילים!</span>
+                <span>🔎</span>
+            </button>
+        </main>
+
+        <!-- ========================= -->
+        <!-- SCREEN 2: GAMEPLAY        -->
+        <!-- ========================= -->
+        <section id="screen-game" class="hidden flex-1 flex flex-col justify-between gap-3 screen-in">
+            <!-- Turn Banner & Scoreboard -->
+            <div id="turn-banner" class="hidden bg-white neo-card-sm rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span id="turn-icon" class="w-8 h-8 rounded-xl border-2 border-navy flex items-center justify-center text-base bg-sunny">🎯</span>
+                    <div>
+                        <div class="text-[10px] font-black text-navy/60 leading-none">התור של</div>
+                        <div id="turn-name" class="font-display font-bold text-base text-navy leading-tight">שחקן 1</div>
+                    </div>
+                </div>
+                <div id="mini-scores" class="flex gap-1.5 overflow-x-auto no-scrollbar max-w-[58%]"></div>
+            </div>
+
+            <!-- Question Card -->
+            <div id="question-card" class="bg-white neo-card rounded-[2rem] p-5 flex-1 flex flex-col justify-between relative">
+                <div>
+                    <!-- Badges Row -->
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <span id="q-cat-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full border-2 border-navy text-xs font-black bg-sunny">
+                            קטגוריה
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <span id="q-age-badge" class="px-2.5 py-1 rounded-full border-2 border-navy text-[11px] font-black bg-skyb/30">
+                                9+
+                            </span>
+                            <span id="timer-badge" class="hidden px-2.5 py-1 rounded-full border-2 border-navy text-xs font-black bg-coral text-white min-w-[44px] text-center">
+                                10
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Statement Text -->
+                    <div class="my-4 min-h-[120px] flex items-center justify-center">
+                        <h2 id="q-text" class="font-display text-2xl sm:text-[26px] font-bold text-navy leading-snug text-center">
+                            טוען שאלה...
+                        </h2>
+                    </div>
+                </div>
+
+                <!-- Answer Buttons (Hidden once answered) -->
+                <div id="answer-buttons" class="grid grid-cols-2 gap-3 mt-4">
+                    <button id="btn-true" type="button" class="neo-btn bg-teal hover:bg-[#3ee0cc] text-navy font-display font-bold text-2xl py-5 rounded-3xl flex flex-col items-center justify-center gap-1">
+                        <span class="text-3xl leading-none">✓</span>
+                        <span>אמת</span>
+                    </button>
+                    <button id="btn-fake" type="button" class="neo-btn bg-coral hover:bg-[#fc8193] text-white font-display font-bold text-2xl py-5 rounded-3xl flex flex-col items-center justify-center gap-1">
+                        <span class="text-3xl leading-none">✗</span>
+                        <span>פייק</span>
+                    </button>
+                </div>
+
+                <!-- Explanation Box (Shown after answering) -->
+                <div id="explanation-box" class="hidden mt-4 space-y-3 screen-in">
+                    <div id="result-banner" class="rounded-2xl border-2 border-navy p-3.5 text-center">
+                        <div id="result-title" class="font-display font-bold text-2xl leading-tight"></div>
+                        <div id="result-truth-label" class="text-xs font-black mt-0.5 opacity-90"></div>
+                    </div>
+
+                    <div class="bg-cream border-2 border-navy rounded-2xl p-3.5">
+                        <div class="text-[11px] font-black text-teal-dark mb-1">💡 ההסבר המפתיע:</div>
+                        <p id="result-exp" class="text-sm font-bold text-navy leading-relaxed"></p>
+                    </div>
+
+                    <button id="btn-next" type="button" class="w-full neo-btn bg-sunny text-navy font-display font-bold text-xl py-3.5 rounded-2xl flex items-center justify-center gap-2">
+                        <span>לשאלה הבאה</span>
+                        <span>⬅️</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- SCREEN 3: END / SUMMARY   -->
+        <!-- ========================= -->
+        <section id="screen-end" class="hidden flex-1 flex flex-col justify-center items-center text-center screen-in">
+            <div class="w-full bg-white neo-card rounded-[2rem] p-6 space-y-4">
+                <div class="text-5xl">🏆</div>
+                <div>
+                    <h2 id="end-title" class="font-display text-3xl font-bold text-navy">סיום משחק!</h2>
+                    <p id="end-subtitle" class="text-sm font-bold text-navy/70 mt-1"></p>
+                </div>
+
+                <div id="end-scores" class="space-y-2 text-right"></div>
+
+                <div class="space-y-2.5 pt-2">
+                    <button id="btn-play-again" type="button" class="w-full neo-btn bg-teal text-navy font-display font-bold text-xl py-3.5 rounded-2xl">
+                        עוד סיבוב! 🔁
+                    </button>
+                    <button id="btn-end-lb" type="button" class="w-full neo-btn bg-sunny text-navy font-display font-bold text-lg py-3 rounded-2xl">
+                        🏆 טבלת ניצחונות
+                    </button>
+                    <button id="btn-end-home" type="button" class="w-full neo-btn bg-cream text-navy font-bold text-sm py-2.5 rounded-2xl">
+                        חזרה לתפריט הראשי
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- MODAL: LEADERBOARD        -->
+        <!-- ========================= -->
+        <div id="modal-lb" class="hidden fixed inset-0 z-50 bg-navy/60 flex items-center justify-center p-4">
+            <div class="w-full max-w-[400px] bg-white neo-card rounded-3xl p-5 screen-in max-h-[85vh] flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-display text-2xl font-bold text-navy flex items-center gap-2">
+                        <span>🏆</span>
+                        <span>טבלת ניצחונות</span>
+                    </h3>
+                    <button id="btn-close-lb" type="button" class="w-9 h-9 rounded-xl bg-cream border-2 border-navy font-black text-base">✕</button>
+                </div>
+
+                <div id="lb-list" class="flex-1 overflow-y-auto space-y-2 pr-0.5 min-h-[120px]"></div>
+
+                <div class="mt-4 pt-3 border-t-2 border-dashed border-navy/15 flex items-center justify-between gap-2">
+                    <button id="btn-lb-reset-ask" type="button" class="text-xs font-black text-coral-dark underline">איפוס טבלה</button>
+                    <button id="btn-lb-ok" type="button" class="neo-btn bg-sunny text-navy font-black text-sm px-5 py-2 rounded-xl">סגור</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================= -->
+        <!-- MODAL: CONFIRM RESET      -->
+        <!-- ========================= -->
+        <div id="modal-confirm" class="hidden fixed inset-0 z-[60] bg-navy/70 flex items-center justify-center p-4">
+            <div class="w-full max-w-[340px] bg-white neo-card rounded-3xl p-5 text-center screen-in">
+                <div class="text-4xl mb-2">⚠️</div>
+                <h4 id="confirm-title" class="font-display text-xl font-bold text-navy mb-1">בטוחים?</h4>
+                <p id="confirm-desc" class="text-xs font-bold text-navy/75 mb-4">הפעולה תמחק את הנתונים השמורים בטלפון.</p>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="btn-confirm-cancel" type="button" class="neo-btn bg-cream text-navy font-black text-sm py-2.5 rounded-xl">ביטול</button>
+                    <button id="btn-confirm-yes" type="button" class="neo-btn bg-coral text-white font-black text-sm py-2.5 rounded-xl">כן, לאפס</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-navy text-white text-xs font-extrabold px-5 py-2.5 rounded-full border-2 border-sunny shadow-xl z-[70] whitespace-nowrap"></div>
     </div>
 
-    <h1>⚽🎮 אמת או פייק — לביא חוגג 9!</h1>
-    <p class="subtitle">10 עובדות על לביא: 6 נכונות ו-4 פייק. הכיתה מצביעה, המורה לוחצת!</p>
+    <script>
+        (function () {
+            'use strict';
 
-    <div class="progress-track">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
+            // ==========================================
+            // Storage Keys
+            // ==========================================
+            const STORAGE_PLAYERS = 'fof_players_v2';
+            const STORAGE_SEEN = 'fof_seen_v2';
+            const STORAGE_LB = 'fof_leaderboard_v2';
 
-    <div id="gameArea">
-      <div class="q-card" id="questionText"></div>
-      <div class="choices">
-        <button class="btn-fact" id="factBtn" type="button">✓ אמת (1)</button>
-        <button class="btn-fake" id="fakeBtn" type="button">✗ פייק (2)</button>
-      </div>
-      <div class="reveal" id="revealBox"></div>
-      <div class="next-row" id="nextRow">
-        <button class="btn-next" id="nextBtn" type="button">לשאלה הבאה (רווח)</button>
-      </div>
-    </div>
+            // ==========================================
+            // Categories & Player Visuals (Neutral)
+            // ==========================================
+            const CATEGORIES = [
+                { id: 'all', name: 'הכל', icon: '🎲', bg: 'bg-sunny' },
+                { id: 'science', name: 'מדע וחלל', icon: '🚀', bg: 'bg-skyb' },
+                { id: 'animals', name: 'חיות מטורפות', icon: '🐾', bg: 'bg-teal' },
+                { id: 'tech', name: 'גיימינג וטכנולוגיה', icon: '🎮', bg: 'bg-purple-300' },
+                { id: 'history', name: 'היסטוריה הזויה', icon: '🏛️', bg: 'bg-amber-300' },
+                { id: 'food', name: 'גוף האדם ואוכל', icon: '🍕', bg: 'bg-coral/80' }
+            ];
 
-    <div class="end-box" id="endArea">
-      <h2>סיימתם את המשחק לכבוד לביא!</h2>
-      <div class="end-score" id="finalScore"></div>
-      <p class="subtitle" id="finalMsg"></p>
-      <button class="btn-restart" id="restartBtn" type="button">שחקו שוב מההתחלה</button>
-    </div>
+            const AGE_META = {
+                9: { label: '9+', bg: 'bg-sunny/70' },
+                14: { label: '14+', bg: 'bg-skyb/60' },
+                18: { label: '18+', bg: 'bg-pink-300/80' }
+            };
 
-    <div class="footer-hint">קיצורי מקלדת: <b>1</b> = אמת · <b>2</b> = פייק · <b>רווח / Enter</b> = הבא · <b>F</b> = מסך מלא</div>
-  </div>
+            const PLAYER_STYLES = [
+                { bg: 'bg-coral', text: 'text-white', icon: '🎯', soft: 'bg-coral/15' },
+                { bg: 'bg-skyb', text: 'text-navy', icon: '⚡', soft: 'bg-skyb/20' },
+                { bg: 'bg-teal', text: 'text-navy', icon: '🌟', soft: 'bg-teal/20' },
+                { bg: 'bg-sunny', text: 'text-navy', icon: '🎲', soft: 'bg-sunny/30' },
+                { bg: 'bg-purple-300', text: 'text-navy', icon: '🦊', soft: 'bg-purple-100' },
+                { bg: 'bg-pink-300', text: 'text-navy', icon: '🦁', soft: 'bg-pink-100' },
+                { bg: 'bg-amber-300', text: 'text-navy', icon: '🚀', soft: 'bg-amber-100' },
+                { bg: 'bg-emerald-300', text: 'text-navy', icon: '🐼', soft: 'bg-emerald-100' }
+            ];
 
-  <script>
-    const QUESTIONS = [
-      {
-        q: "לביא צייר ציור קיר גדול בחדר שלו של מריו ולואיג'י בגיל 7.5.",
-        isFact: true,
-        note: "אמת! בזמן המלחמה לביא רצה טפט מריו על הקיר, ואמא הציעה שיצייר על הקיר במקום טפט."
-      },
-      {
-        q: "בגיל 8 לביא הרכיב לגו של 1,200 חלקים לבד.",
-        isFact: true,
-        note: "אמת! לגו של מריו רוכב על יושי — פרויקט רציני לגמרי."
-      },
-      {
-        q: "לביא גר ב-3 ערים ב-9 שנות חייו: ראשון לציון, קצרין וחריש.",
-        isFact: true,
-        note: "אמת! מסע של שלוש ערים עד גיל 9."
-      },
-      {
-        q: "ללביא יש אחות בת 25 שקוראים לה ירין והיא גרה באזור תל אביב.",
-        isFact: true,
-        note: "אמת! אחות גדולה שגרה במרכז."
-      },
-      {
-        q: "לביא נולד בשם אחר ושינה את השם שלו בגיל 5.",
-        isFact: false,
-        note: "פייק! לביא הוא לביא מההתחלה."
-      },
-      {
-        q: "לביא יודע לדבר ספרדית שוטפת.",
-        isFact: false,
-        note: "פייק! אולי כמה מילים בפיפ\"א, אבל לא ספרדית."
-      },
-      {
-        q: "לביא התחפש ליושי ממריו לפני שנתיים.",
-        isFact: false,
-        note: "פייק! לביא התחפש שנתיים למריו, לא ליושי."
-      },
-      {
-        q: "לביא יודע לרכב על רולר בליידס.",
-        isFact: false,
-        note: "פייק! על אופניים וקורקינט כן, רולר בליידס — לא."
-      },
-      {
-        q: "לביא לא אוהב לאכול שוקולד וסוכריות, ומעדיף ירקות ואוכל אמיתי.",
-        isFact: true,
-        note: "אמת! שחקן שמתדלק את עצמו בירקות."
-      },
-      {
-        q: "ללביא יש כמה שמות חיבה: לוליש, לול, חמוש ולולו.",
-        isFact: true,
-        note: "אמת! לכל מצב יש שם חיבה אחר."
-      }
-    ];
+            // ==========================================
+            // Question Bank: 150 Questions
+            // 50 per age group (9+, 14+, 18+)
+            // 75 True (t:true), 75 Fake (t:false)
+            // ==========================================
+            const QUESTIONS = [
+                // ---------- AGE 9+ (50: 25 True, 25 Fake) ----------
+                // Science (10)
+                { id: 1, age: 9, cat: 'science', t: true, q: 'שמש שלנו תופסת יותר מ-99% מכל המסה (המשקל) של מערכת השמש כולה.', e: 'כן! כל כוכבי הלכת, הירחים והאסטרואידים ביחד שוקלים פחות מאחוז אחד מהשמש.' },
+                { id: 2, age: 9, cat: 'science', t: false, q: 'הצד האפל של הירח אף פעם לא מקבל אור שמש.', e: 'מיתוס! שני הצדדים של הירח מקבלים שמש במידה שווה. אנחנו פשוט רואים מכדור הארץ רק צד אחד.' },
+                { id: 3, age: 9, cat: 'science', t: true, q: 'ברקים חמים פי 5 מפני השטח של השמש.', e: 'נכון! טמפרטורת ברק יכולה להגיע ל-30,000 מעלות, בעוד פני השמש הם כ-5,500 מעלות.' },
+                { id: 4, age: 9, cat: 'science', t: false, q: 'אפשר לשמוע פיצוץ ענק בחלל אם אסטרואיד מתנגש בכוכב לכת.', e: 'פייק! בחלל יש ריק ואין אוויר שיעביר גלי קול, ולכן הכל שם שקט לחלוטין.' },
+                { id: 5, age: 9, cat: 'science', t: true, q: 'בכוכב הלכת נוגה, יום אחד ארוך יותר משנה אחת.', e: 'מוזר אבל אמיתי! נוגה מסתובב סביב עצמו לאט יותר מהזמן שלוקח לו להקיף את השמש.' },
+                { id: 6, age: 9, cat: 'science', t: false, q: 'מים חמים קופאים לאט יותר ממים קרים בכל מצב ותמיד.', e: 'לא תמיד! יש תופעה מדעית בשם "אפקט מפמבה" שבה בתנאים מסוימים מים חמים דווקא קופאים מהר יותר.' },
+                { id: 7, age: 9, cat: 'science', t: true, q: 'בכוכבים צדק ושבתאי יכול לרדת גשם של יהלומים.', e: 'אמיתי! הלחץ האדיר באטמוספרה שלהם הופך פחמן ליהלומים קטנים שנופלים פנימה.' },
+                { id: 8, age: 9, cat: 'science', t: false, q: 'עננים בשמיים שוקלים בערך כמו נוצה או בלון הליום.', e: 'פייק! ענן ממוצע מכיל מיליוני טיפות מים ויכול לשקול כ-500 טון — בערך כמו 100 פילים!' },
+                { id: 9, age: 9, cat: 'science', t: true, q: 'קשת בענן היא בעצם מעגל שלם, רק שאנחנו רואים חצי ממנו.', e: 'נכון! הקרקע מסתירה את החלק התחתון. ממטוס לפעמים אפשר לראות קשת עגולה לגמרי.' },
+                { id: 10, age: 9, cat: 'science', t: false, q: 'לכוכב הצפון יש כוח משיכה שמושך את כל המצפנים בעולם.', e: 'לא! מצפן נמשך לקוטב המגנטי של כדור הארץ. כוכב הצפון פשוט נמצא כמעט ישר מעל הקוטב הצפוני.' },
 
-    let index = 0;
-    let score = 0;
-    let answered = false;
-    let timerEnabled = false;
-    let timeLeft = 15;
-    let timerId = null;
+                // Animals (10)
+                { id: 11, age: 9, cat: 'animals', t: true, q: 'לתמנון יש שלושה לבבות ודם בצבע כחול.', e: 'נכון! שני לבבות שואבים דם לזימים ולב שלישי לשאר הגוף. הדם כחול כי הוא מבוסס על נחושת.' },
+                { id: 12, age: 9, cat: 'animals', t: false, q: 'דגים זהובים זוכרים דברים רק למשך 3 שניות.', e: 'מיתוס ישן! מחקרים הוכיחו שדגי זהב יכולים לזכור מסלולים וטריקים במשך חודשים שלמים.' },
+                { id: 13, age: 9, cat: 'animals', t: true, q: 'הקקי של הוומבט (חיה מאוסטרליה) יוצא בצורת קוביות.', e: 'אמיתי ומצחיק! הצורה המרובעת עוזרת לו לא להתגלגל במורד הגבעות כדי לסמן טריטוריה.' },
+                { id: 14, age: 9, cat: 'animals', t: false, q: 'יען טומנת את הראש בחול כשהיא מפחדת.', e: 'פייק! יען פשוט מניחה את הראש נמוך על הקרקע כדי להסתוות או להפוך את הביצים שלה בקן.' },
+                { id: 15, age: 9, cat: 'animals', t: true, q: 'פלמינגו נולד אפור או לבן, והופך לוורוד בגלל האוכל שלו.', e: 'נכון! הוא אוכל אצות ושרימפס שמכילים פיגמנט כתום-ורוד שצובע לו את הנוצות.' },
+                { id: 16, age: 9, cat: 'animals', t: false, q: 'זיקית מחליפה צבעים רק כדי להיעלם ולהסתתר מטורפים.', e: 'לא רק! זיקיות מחליפות צבעים בעיקר כדי לתקשר מצב רוח, לחמם את הגוף או להרשים זיקיות אחרות.' },
+                { id: 17, age: 9, cat: 'animals', t: true, q: 'פרות יוצרות חברות טובות ונלחצות כשמפרידים ביניהן.', e: 'אמיתי! מדענים גילו שלפרות יש "חברות הכי טובות" וקצב הלב שלהן יורד כשהן עומדות לידן.' },
+                { id: 18, age: 9, cat: 'animals', t: false, q: 'עטלפים הם עיוורים לגמרי ולא רואים כלום בעיניים.', e: 'פייק! לעטלפים יש ראייה טובה (וחלקם רואים אפילו טוב בחושך), הם פשוט משתמשים גם בסונאר.' },
+                { id: 19, age: 9, cat: 'animals', t: true, q: 'לבננות יש 50% או יותר דמיון גנטי (DNA) לבני אדם.', e: 'כן! בגלל שכל היצורים החיים משתמשים בתהליכים בסיסיים דומים בתאים.' },
+                { id: 20, age: 9, cat: 'animals', t: false, q: 'כרישים אף פעם לא נחים וממשיכים לרוץ באוקיינוס בלי לישון.', e: 'לא מדויק — כרישים כן נחים! לחלקם יש תקופות מנוחה שקטות במערות כשהמים זורמים לזימים.' },
 
-    const qCounter = document.getElementById("qCounter");
-    const scoreBadge = document.getElementById("scoreBadge");
-    const timerBadge = document.getElementById("timerBadge");
-    const progressFill = document.getElementById("progressFill");
-    const questionText = document.getElementById("questionText");
-    const revealBox = document.getElementById("revealBox");
-    const nextRow = document.getElementById("nextRow");
-    const nextBtn = document.getElementById("nextBtn");
-    const gameArea = document.getElementById("gameArea");
-    const endArea = document.getElementById("endArea");
+                // Tech & Gaming (10)
+                { id: 21, age: 9, cat: 'tech', t: true, q: 'המפלצת "קריפר" במיינקראפט נוצרה במקור מטעות בקוד של חזיר.', e: 'נכון! היוצר ניסה לתכנת חזיר, התבלבל באורך ובגובה, ויצא לו היצור הירוק והמפורסם.' },
+                { id: 22, age: 9, cat: 'tech', t: false, q: 'עכבר המחשב הראשון בעולם היה עשוי מפלסטיק זוהר בחושך.', e: 'פייק! העכבר הראשון (בשנות ה-60) היה קוביית עץ פשוטה עם שני גלגלי מתכת.' },
+                { id: 23, age: 9, cat: 'tech', t: true, q: 'השם "פאק-מן" בא מהצליל היפני של אכילה (פקו-פקו) וגם מצורת פיצה.', e: 'אמיתי! היוצר טורו איוואטאני חתך משולש מפיצה וקיבל השראה לדמות הצהובה.' },
+                { id: 24, age: 9, cat: 'tech', t: false, q: 'המילה "Wi-Fi" היא קיצור של "Wireless Fidelity".', e: 'טעות נפוצה! זה בכלל שם שיווקי שהומצא כי הוא נשמע קליט ודומה ל-Hi-Fi.' },
+                { id: 25, age: 9, cat: 'tech', t: true, q: 'הבאג (תקלה) הראשון במחשב נקרא ככה כי מצאו עש אמיתי תקוע בפנים.', e: 'נכון! ב-1947 הדביקו חרק אמיתי (Bug) בתוך יומן התקלות של מחשב ענק בארה"ב.' },
+                { id: 26, age: 9, cat: 'tech', t: false, q: 'במשחק "סופר מריו", למריו קוראים מריו בגלל השם של הקפטן מהספינה.', e: 'פייק! הוא נקרא על שם מריו סגאלה, בעל המחסן של נינטנדו בארה"ב.' },
+                { id: 27, age: 9, cat: 'tech', t: true, q: 'אתר יוטיוב הוקם בהתחלה בתור אתר היכרויות.', e: 'מוזר אבל נכון! הרעיון המקורי ב-2005 היה שאנשים יעלו סרטונים על בן/בת הזוג שהם מחפשים.' },
+                { id: 28, age: 9, cat: 'tech', t: false, q: 'מצב טיסה בטלפון נדרש כדי שהטלפון לא יהרוס את המנועים של המטוס.', e: 'פייק! האות לא הורס מנועים, אבל הוא עלול לגרום לרעשי סטטי מעצבנים באוזניות של הטייסים.' },
+                { id: 29, age: 9, cat: 'tech', t: true, q: 'התמונה הראשונה שהועלתה לאינטרנט הייתה של להקת בנות מצחיקה.', e: 'נכון! ב-1992 מדענים ב-CERN העלו תמונה ערוכה של להקת פארודיה בשם "Les Horribles Cernettes".' },
+                { id: 30, age: 9, cat: 'tech', t: false, q: 'כל האימוג׳ים בטלפון מיוצרים על ידי חברת אפל בלבד.', e: 'פייק! ארגון בינלאומי בשם Unicode Consortium מאשר את הרשימה, וכל חברה מציירת אותם בסטייל שלה.' },
 
-    function stopTimer() {
-      if (timerId) {
-        clearInterval(timerId);
-        timerId = null;
-      }
-    }
+                // History (10)
+                { id: 31, age: 9, cat: 'history', t: true, q: 'ברומא העתיקה אנשים השתמשו בחולדות מעוכות בתור משחת שיניים.', e: 'איכס אבל אמיתי! הם האמינו שזה מנקה ומלבין שיניים.' },
+                { id: 32, age: 9, cat: 'history', t: false, q: 'אבירים בימי הביניים היו צריכים עגורן כדי לעלות על הסוס בגלל השריון.', e: 'פייק! השריון שקל כ-25 קילו (פחות מתיק צבאי היום) ואבירים יכלו לרוץ ולטפס בו בקלות.' },
+                { id: 33, age: 9, cat: 'history', t: true, q: 'היוונים הקדומים המציאו שעון מעורר שהפיל אבנים לקערה.', e: 'נכון! הפילוסוף אפלטון השתמש בשעון מים שטיפטף והפעיל שריקה או רעש חזק בבוקר.' },
+                { id: 34, age: 9, cat: 'history', t: false, q: 'המצרים הקדומים בנו את הפירמידות כדי לאחסן תבואה למקרה של בצורת.', e: 'פייק! הפירמידות היו קברים מפוארים ומקדשים עבור הפרעונים.' },
+                { id: 35, age: 9, cat: 'history', t: true, q: 'לפני שהמציאו את המחק, אנשים מחקו עיפרון בעזרת פירורי לחם.', e: 'אמיתי! לחם רך ולח ספג את הגרפיט מהנייר עד שמישהו בטעות השתמש בגומי ב-1770.' },
+                { id: 36, age: 9, cat: 'history', t: false, q: 'הוויקינגים חבשו קסדות עם קרניים גדולות בכל קרב.', e: 'מיתוס! הקרניים נוספו במאה ה-19 רק להצגות תיאטרון ואופרה — בקרב זה היה ממש מסוכן.' },
+                { id: 37, age: 9, cat: 'history', t: true, q: 'באוסטרליה התקיימה מלחמה אמיתית נגד ציפורי אמו — והציפורים ניצחו.', e: 'נכון! ב-1932 הצבא ניסה לעצור 20,000 ציפורי אמו שהרסו שדות, ונאלץ לוותר!' },
+                { id: 38, age: 9, cat: 'history', t: false, q: 'טירות עתיקות היו קרות כי לחומות לא היו גגות.', e: 'פייק! היו להן גגות, והן היו קרות פשוט כי הן היו בנויות מאבן עבה בלי חימום מרכזי.' },
+                { id: 39, age: 9, cat: 'history', t: true, q: 'פעם מכרו קטשופ בתור תרופה לכאבי בטן.', e: 'נכון! בשנות ה-1830 רופא אחד מכר "גלולות עגבנייה" וקטשופ כתרופת פלא.' },
+                { id: 40, age: 9, cat: 'history', t: false, q: 'אפשר לראות את החומה הגדולה של סין בקלות מהחלל בעין רגילה.', e: 'פייק! היא אמנם ארוכה מאוד, אבל היא צרה (רק כמה מטרים) ואי אפשר לראות אותה מהירח או מהחלל.' },
 
-    function startTimer() {
-      stopTimer();
-      if (!timerEnabled || answered || index >= QUESTIONS.length) return;
-      timeLeft = 15;
-      timerBadge.textContent = `טיימר: ${timeLeft} שנ'`;
-      timerId = setInterval(() => {
-        timeLeft--;
-        timerBadge.textContent = `טיימר: ${Math.max(0, timeLeft)} שנ'`;
-        if (timeLeft <= 0) {
-          stopTimer();
-          revealAnswer(null, true);
-        }
-      }, 1000);
-    }
+                // Body & Food (10)
+                { id: 41, age: 9, cat: 'food', t: true, q: 'דבש הוא המזון היחיד שכנראה אף פעם לא מתקלקל.', e: 'נכון! מצאו צנצנות דבש בנות 3,000 שנה בקברי פרעונים והן עדיין היו אכילות.' },
+                { id: 42, age: 9, cat: 'food', t: false, q: 'תות שדה הוא סוג של פירות יער (Berry) לפי המדע.', e: 'מפתיע אבל פייק! דווקא בננה, עגבנייה ואבטיח הם "פירות יער", בעוד תות שדה לא!' },
+                { id: 43, age: 9, cat: 'food', t: true, q: 'האוזניים והאף שלכם ממשיכים לגדול לאט במשך כל החיים.', e: 'אמיתי! הסחוס מתרחב ונמתח עם השנים בגלל כוח המשיכה.' },
+                { id: 44, age: 9, cat: 'food', t: false, q: 'הלשון שלנו מחולקת לאזורים: מתוק רק מקדימה, מר רק מאחורה.', e: 'מיתוס! כל בלוטת טעם על הלשון מסוגלת להרגיש את כל הטעמים.' },
+                { id: 45, age: 9, cat: 'food', t: true, q: 'תינוקות נולדים עם בערך 300 עצמות, ולמבוגרים יש רק 206.', e: 'נכון! עם הגדילה, חלק מהעצמות הקטנות מתחברות ומתאחות לעצמות גדולות יותר.' },
+                { id: 46, age: 9, cat: 'food', t: false, q: 'אכילת גזר גורמת לאנשים לראות בחושך מוחלט כמו ינשוף.', e: 'פייק! זה התחיל כתעמולה בריטית במלחמת העולם השנייה כדי להסתיר שהמציאו את המכ"ם.' },
+                { id: 47, age: 9, cat: 'food', t: true, q: 'תפוחים צפים במים כי רבע מהנפח שלהם הוא פשוט אוויר.', e: 'כן! בגלל זה אפשר לשחק במשחק שצדים תפוחים בגיגית מים.' },
+                { id: 48, age: 9, cat: 'food', t: false, q: 'בני אדם משתמשים רק ב-10% מהמוח שלהם.', e: 'פייק! סריקות מוח מראות שאנחנו משתמשים כמעט בכל חלקי המוח לאורך היום, אפילו בשינה.' },
+                { id: 49, age: 9, cat: 'food', t: true, q: 'חומצת הקיבה שלכם חזקה מספיק כדי להמיס סכין גילוח דקה.', e: 'נכון (אל תנסו!) — הדופן של הקיבה מתחדשת כל כמה ימים כדי להגן על עצמה.' },
+                { id: 50, age: 9, cat: 'food', t: false, q: 'שוקולד לבן עשוי מפולי קקאו לבנים נדירים.', e: 'פייק! אין בו מוצקי קקאו בכלל — הוא עשוי מחמאת קקאו, סוכר וחלב.' },
 
-    function renderQuestion() {
-      answered = false;
-      revealBox.style.display = "none";
-      revealBox.className = "reveal";
-      nextRow.style.display = "none";
+                // ---------- AGE 14+ (50: 25 True, 25 Fake) ----------
+                // Science (10)
+                { id: 51, age: 14, cat: 'science', t: true, q: 'אם תפילו נוצה ופטיש על הירח באותו זמן, הם יפגעו בקרקע יחד.', e: 'נכון! אין שם אטמוספרה או חיכוך אוויר. אסטרונאוט מאפולו 15 באמת צילם את הניסוי הזה!' },
+                { id: 52, age: 14, cat: 'science', t: false, q: 'קופסת הפחית של קולה תתנפץ בחלל בגלל חוסר בכוח משיכה.', e: 'פייק! כוח המשיכה לא שומר עליה שלמה. הלחץ הפנימי של הגזים עלול לנפח אותה קצת, אבל פחית אלומיניום חזקה מספיק.' },
+                { id: 53, age: 14, cat: 'science', t: true, q: 'האור מהשמש מגיע לכדור הארץ תוך בערך 8 דקות ו-20 שניות.', e: 'אמיתי! מהירות האור היא אדירה, אבל המרחק הוא כ-150 מיליון קילומטר.' },
+                { id: 54, age: 14, cat: 'science', t: false, q: 'מים מסתובבים הפוך בכיור בחצי הכדור הדרומי לעומת הצפוני.', e: 'מיתוס! אפקט קוריוליס משפיע על הוריקנים ענקיים, אבל בכיור הכיוון נקבע לפי הצורה שלו והזרימה.' },
+                { id: 55, age: 14, cat: 'science', t: true, q: 'הזמן עובר מעט יותר לאט כשנמצאים ליד פני כדור הארץ מאשר על הר גבוה.', e: 'נכון! לפי תורת היחסות של איינשטיין, כוח משיכה חזק יותר מאט את הזמן (בננו-שניות).' },
+                { id: 56, age: 14, cat: 'science', t: false, q: 'מכה של ברק אף פעם לא תפגע באותו מקום פעמיים.', e: 'פייק מוחלט! בניין האמפייר סטייט בניו יורק נפגע מברקים כ-25 פעמים בשנה.' },
+                { id: 57, age: 14, cat: 'science', t: true, q: 'יש יותר עצים על כדור הארץ מאשר כוכבים בגלקסיית שביל החלב.', e: 'מטורף אבל נכון! מעריכים שיש כ-3 טריליון עצים לעומת 100 עד 400 מיליארד כוכבים.' },
+                { id: 58, age: 14, cat: 'science', t: false, q: 'קול מהיר יותר מאור כשהוא עובר דרך מתכת צפופה.', e: 'פייק! שום דבר ביקום לא עובר את מהירות האור בריק (והאור עדיין מהיר פי עשרות אלפים מקול במתכת).' },
+                { id: 59, age: 14, cat: 'science', t: true, q: 'כל המתכות הופכות לנוזל בטמפרטורה גבוהה, חוץ מכספית שנוזלית בחדר.', e: 'נכון (בנוסף לגליום שנמס מהחום של כף היד!). כספית היא המתכת היחידה שנוזלית בטמפרטורת החדר.' },
+                { id: 60, age: 14, cat: 'science', t: false, q: 'כוכב לכת נפטון התגלה בעזרת טלסקופ חללי של נאס"א.', e: 'פייק! נפטון התגלה ב-1846 קודם כל בעזרת מתמטיקה ונייר, ורק אחר כך הסתכלו לשם בטלסקופ.' },
 
-      if (index >= QUESTIONS.length) {
-        stopTimer();
-        gameArea.style.display = "none";
-        endArea.style.display = "block";
-        progressFill.style.width = "100%";
-        qCounter.textContent = "סיום!";
-        document.getElementById("finalScore").textContent = `${score} / ${QUESTIONS.length} נקודות`;
-        document.getElementById("finalMsg").textContent =
-          score >= 8
-            ? "אלופי הכיתה! מכירים את לביא כמו שצריך 🎉"
-            : score >= 5
-            ? "תוצאה יפה מאוד! עוד כמה משחקים ותהיו מומחים ללביא ⚽"
-            : "לביא הצליח להטעות את הכיתה — ניצחון למומחה הגיימינג! 🎮";
-        launchConfetti();
-        return;
-      }
+                // Animals (10)
+                { id: 61, age: 14, cat: 'animals', t: true, q: 'יש סוג של מדוזה (Turritopsis dohrnii) שנחשבת כמעט לבת-אלמוות.', e: 'אמיתי! כשהיא מזדקנת או נפצעת, היא מסוגלת להחזיר את התאים שלה אחורה לשלב של "תינוקת".' },
+                { id: 62, age: 14, cat: 'animals', t: false, q: 'החיה שהורגת הכי הרבה בני אדם בשנה בעולם היא כריש או תנין.', e: 'פייק! המקום הראשון שייך בפער ענק ליתושים (בגלל מחלות כמו מלריה).' },
+                { id: 63, age: 14, cat: 'animals', t: true, q: 'עורבים זוכרים פרצופים של בני אדם ואפילו מלמדים עורבים אחרים להיזהר מהם.', e: 'נכון! מחקר באוניברסיטת וושינגטון הראה שדור שלם של עורבים שנא מסכה מסוימת.' },
+                { id: 64, age: 14, cat: 'animals', t: false, q: 'אסקימוסים אומרים ששומן של דוב קוטב הוא לבן לגמרי.', e: 'הקטע הוא שהעור של דוב הקוטב שחור לגמרי, והפרווה שלו בכלל שקופה (רק מחזירה אור לבן).' },
+                { id: 65, age: 14, cat: 'animals', t: true, q: 'כשהלובסטר מזדקן, אין לו בעיה לגדל מחדש צבת שאיבד בקרב.', e: 'נכון! ללובסטרים ולסרטנים רבים יש יכולת רגנרציה (התחדשות איברים) מדהימה.' },
+                { id: 66, age: 14, cat: 'animals', t: false, q: 'דבורים מתות מיד אחרי עקיצה של כל יצור אחר בטבע.', e: 'פייק! דבורה מתה רק כשהיא עוקצת עור גמיש ואלסטי כמו של בני אדם. נגד חרקים אחרים היא שורדת.' },
+                { id: 67, age: 14, cat: 'animals', t: true, q: 'עטלף הוא היונק היחיד בעולם שמסוגל לעוף באמת (לא רק לדאות).', e: 'אמיתי! סנאים מעופפים רק דואים למרחקים, בעוד עטלפים מנפנפים בכנפיים ועפים.' },
+                { id: 68, age: 14, cat: 'animals', t: false, q: 'לשון של ג׳ירפה היא ורודה וקצרה יחסית כדי לאכול ענפים גבוהים.', e: 'פייק! היא סגולה-שחורה (כדי לא להישרף מהשמש) ואורכה כמעט חצי מטר!' },
+                { id: 69, age: 14, cat: 'animals', t: true, q: 'לשרימפס המנטיס (גמל שלמה ימי) יש מכה מהירה כמו כדור של אקדח.', e: 'נכון! המכה שלו כל כך מהירה שהיא יוצרת בועה שמתחממת לרגע לטמפרטורה קרובה לפני השמש.' },
+                { id: 70, age: 14, cat: 'animals', t: false, q: 'קרנפים בונים את הקרן שלהם מעצם קשה המחוברת לגולגולת.', e: 'פייק! קרן של קרנף עשויה מקרטין — בדיוק אותו חומר שממנו עשויים הציפורניים והשיער שלנו.' },
 
-      const item = QUESTIONS[index];
-      qCounter.textContent = `שאלה ${index + 1} / ${QUESTIONS.length}`;
-      progressFill.style.width = `${(index / QUESTIONS.length) * 100}%`;
-      questionText.textContent = item.q;
-      nextBtn.textContent = index === QUESTIONS.length - 1 ? "לסיכום המשחק 🎉" : "לשאלה הבאה (רווח)";
-      startTimer();
-    }
+                // Tech & Gaming (10)
+                { id: 71, age: 14, cat: 'tech', t: true, q: 'הסיסמה לקודים של טילים גרעיניים בארה"ב הייתה במשך שנים 00000000.', e: 'מפחיד אבל אמיתי! במשך כ-20 שנה בזמן המלחמה הקרה זו הייתה הסיסמה כדי לא להתעכב בחירום.' },
+                { id: 72, age: 14, cat: 'tech', t: false, q: 'הטלפון שלכם יכול להידבק בוירוס רק אם אתם מחברים אותו למחשב.', e: 'פייק! קישורים זדוניים, אפליקציות לא מוכרות והודעות פישינג יכולים להדביק כל סמארטפון.' },
+                { id: 73, age: 14, cat: 'tech', t: true, q: 'אימייל הומצא לפני רשת האינטרנט העולמית (ה-Web / WWW).', e: 'נכון! האימייל הראשון נשלח ב-1971, בעוד האתר הראשון באינטרנט עלה רק ב-1991.' },
+                { id: 74, age: 14, cat: 'tech', t: false, q: 'מחשבים מבינים רק אפסים ואחדים כי אין להם מספיק זיכרון לעברית.', e: 'לא! הם עובדים בבינארי (0 ו-1) כי מעגלים חשמליים הכי אמינים כשהם במצב כבוי (0) או דולק (1).' },
+                { id: 75, age: 14, cat: 'tech', t: true, q: 'המשחק "גרנד ת׳פט אוטו" (GTA) נוצר בגלל באג במשחק מרוצים ישן.', e: 'אמיתי! השוטרים במשחק מרוצים השתגעו והתחילו להתנגש בשחקן, וזה היה כל כך כיף שבנו על זה משחק שלם.' },
+                { id: 76, age: 14, cat: 'tech', t: false, q: 'חברת גוגל נקראה בהתחלה "SearchMaster".', e: 'פייק! היא נקראה בהתחלה "BackRub" (עיסוי גב) בגלל שהיא ניתחה קישורים נכנסים (Backlinks).' },
+                { id: 77, age: 14, cat: 'tech', t: true, q: 'האסטרונאוטים שנחתו על הירח ב-1969 השתמשו במחשב חלש יותר ממטען USB היום.', e: 'נכון! במחשב הניווט של אפולו 11 היה זיכרון זעיר של כ-72 קילובייט בלבד.' },
+                { id: 78, age: 14, cat: 'tech', t: false, q: 'גלגלת הסלפי הראשון צולמה בטקס האוסקר של 2014.', e: 'פייק! הסלפי הראשון בהיסטוריה צולם ב-1839 על ידי רוברט קורנליוס בעזרת מצלמת מתכת ישנה.' },
+                { id: 79, age: 14, cat: 'tech', t: true, q: 'סמל הבלוטות׳ מורכב משתי אותיות רוניות עתיקות של מלך ויקינגי.', e: 'נכון! האותיות H ו-B הן ראשי התיבות של המלך האראלד "בלוטות׳" שאיחד שבטים.' },
+                { id: 80, age: 14, cat: 'tech', t: false, q: 'שפות תכנות כמו Python נקראו על שם הנחש המסוכן.', e: 'פייק! גואידו ואן רוסום קרא לה על שם תוכנית הקומדיה הבריטית "מונטי פייתון".' },
 
-    function revealAnswer(choice, timedOut = false) {
-      if (answered || index >= QUESTIONS.length) return;
-      answered = true;
-      stopTimer();
+                // History (10)
+                { id: 81, age: 14, cat: 'history', t: true, q: 'אוניברסיטת אוקספורד באנגליה עתיקה יותר מאימפריית האצטקים.', e: 'נכון! הלימודים באוקספורד התחילו ב-1096, ואילו בירת האצטקים הוקמה רק ב-1325.' },
+                { id: 82, age: 14, cat: 'history', t: false, q: 'נפוליאון בונפרטה היה גמד נמוך במיוחד בגובה 1.52 מטר.', e: 'מיתוס! גובהו היה כ-1.69 מטר — ממוצע לגמרי לגבר צרפתי במאה ה-18. הבלבול נגרם מיחידות מידה שונות.' },
+                { id: 83, age: 14, cat: 'history', t: true, q: 'הפאקס הומצא ב-1843, עוד לפני שהומצא הטלפון!', e: 'נכון! ממציא סקוטי רשם פטנט על "טלגרף מדפיס" כ-33 שנה לפני אלכסנדר גרהם בל.' },
+                { id: 84, age: 14, cat: 'history', t: false, q: 'הרפובליקה של רומא שרפה את הספרייה באלכסנדריה בכוונה בפעולת ריגול.', e: 'פייק! הספרייה דעכה ונפגעה במספר שריפות וצמצומי תקציב לאורך מאות שנים.' },
+                { id: 85, age: 14, cat: 'history', t: true, q: 'המלחמה הקצרה ביותר בהיסטוריה נמשכה 38 דקות בלבד.', e: 'אמיתי! בין בריטניה לזנזיבר ב-1896 — זנזיבר נכנעה מהר מאוד.' },
+                { id: 86, age: 14, cat: 'history', t: false, q: 'רוקח קולומביאני המציא את משחק המונופול כדי ללמד אנשים להתעשר.', e: 'פייק! אליזבת מגי המציאה אותו ב-1903 דווקא כדי להזהיר אנשים מהסכנה של מונופול ותאוות בצע.' },
+                { id: 87, age: 14, cat: 'history', t: true, q: 'קליאופטרה חיה קרובה יותר בזמן להמצאת האייפון מאשר לבניית הפירמידה הגדולה.', e: 'מטורף אבל נכון! הפירמידות נבנו 2,500 שנה לפניה, והאייפון כ-2,000 שנה אחריה.' },
+                { id: 88, age: 14, cat: 'history', t: false, q: 'ביוון העתיקה, אנשים שנודו מהעיר קיבלו שלט זהב מעל הדלת.', e: 'פייק! האתונאים כתבו את השם של מי שרצו לגרש על חרס שבור (אוסטרקון) — ומשם המילה אוסטרקיזם.' },
+                { id: 89, age: 14, cat: 'history', t: true, q: 'אברהם לינקולן, נשיא ארה"ב, רשום גם בהיכל התהילה של ההיאבקות.', e: 'נכון! הוא היה מתאבק אגדי בצעירותו שניצח ב-299 מתוך 300 קרבות.' },
+                { id: 90, age: 14, cat: 'history', t: false, q: 'הרפובליקה הראשונה שנתנה לנשים זכות הצבעה הייתה ארה"ב.', e: 'פייק! ניו זילנד הייתה הראשונה (1893), ארה"ב אישרה זאת רק ב-1920.' },
 
-      const item = QUESTIONS[index];
-      const isCorrect = !timedOut && choice === item.isFact;
-      if (isCorrect) score++;
+                // Body & Food (10)
+                { id: 91, age: 14, cat: 'food', t: true, q: 'פיסטוקים בכמויות ענקיות עלולים להידלק מעצמם בגלל החיכוך והשמן.', e: 'אמיתי! בחוקי התובלה הימית פיסטוק נחשב לעיתים מטען דליק בגלל התחממות עצמית.' },
+                { id: 92, age: 14, cat: 'food', t: false, q: 'בוטנים גדלים על עצים גבוהים כמו שקדים ואגוזים.', e: 'פייק! בוטנים הם בכלל קטניות (קרובים של אפונה ושעועית) וגדלים מתחת לאדמה.' },
+                { id: 93, age: 14, cat: 'food', t: true, q: 'הגנים של תאומים זהים הם דומים מאוד, אבל טביעות האצבע שלהם שונות לגמרי.', e: 'נכון! טביעת האצבע נוצרת גם ממגע וזרימת נוזל ברחם, ולא רק מ-DNA.' },
+                { id: 94, age: 14, cat: 'food', t: false, q: 'חצי מיצוי של צ׳ילי חריף שורף את הלשון כי הוא ממש פוגע בתאים.', e: 'פייק! הקפסאיצין בפלפל "מרמה" את קולטני החום של הלשון לחשוב שנכוויתם, בלי לעשות נזק אמיתי.' },
+                { id: 95, age: 14, cat: 'food', t: true, q: 'כ-60% מהמשקל היבש של המוח האנושי הוא שומן.', e: 'נכון! המוח הוא האיבר השומני ביותר בגוף האדם.' },
+                { id: 96, age: 14, cat: 'food', t: false, q: 'אכילת סוכר גורמת לילדים להיות היפראקטיביים באופן מדעי.', e: 'מיתוס! עשרות מחקרים עיוורים הוכיחו שסוכר לבדו לא גורם להיפראקטיביות — לרוב זו התרגשות מהמסיבה.' },
+                { id: 97, age: 14, cat: 'food', t: true, q: 'ציפורניים ביד הדומיננטית (שכותבים בה) גדלות מהר יותר.', e: 'נכון! כנראה בגלל זרימת דם גבוהה יותר ושימוש תכוף יותר באצבעות.' },
+                { id: 98, age: 14, cat: 'food', t: false, q: 'שתיית קפה עוצרת את הגדילה של ילדים ונוער.', e: 'פייק! אין הוכחה מדעית שקפאין פוגע בגובה, אבל עודף קפה פוגע באיכות השינה שחשובה לגדילה.' },
+                { id: 99, age: 14, cat: 'food', t: true, q: 'בצל גורם לבכי כי הוא משחרר גז שיוצר חומצה גופרתית חלשה בעיניים.', e: 'אמיתי! כשהסכין חותכת את התאים משתחרר חומר שמגרה את בלוטות הדמע.' },
+                { id: 100, age: 14, cat: 'food', t: false, q: 'גופנו מחליף כל תא בגוף מחדש כל 7 שנים בדיוק.', e: 'פייק! תאי קיבה מתחלפים כל כמה ימים, אבל נוירונים מסוימים במוח נשארים איתנו כל החיים.' },
 
-      scoreBadge.textContent = `ניקוד כיתה: ${score}`;
-      revealBox.style.display = "block";
-      revealBox.classList.add(isCorrect ? "correct" : "wrong");
+                // ---------- AGE 18+ (50: 25 True, 25 Fake) ----------
+                // Science (10)
+                { id: 101, age: 18, cat: 'science', t: true, q: 'זכוכית אינה "נוזל סופר-מקורר" שזורם לאט למטה בחלונות ישנים.', e: 'נכון! זה מיתוס פופולרי. חלונות עתיקים עבים יותר למטה רק בגלל שיטת הייצור הידנית הישנה.' },
+                { id: 102, age: 18, cat: 'science', t: false, q: 'שיעור המתים הגבוה ביותר בים הוא מהתקפות של לווייתנים קטלניים (אורקות).', e: 'פייק! אין ולו תקיפה קטלנית אחת מתועדת של אורקה בטבע כלפי בני אדם.' },
+                { id: 103, age: 18, cat: 'science', t: true, q: 'כדור הארץ עגול עם בליטה קלה בקו המשווה בגלל הסיבוב המהיר שלו.', e: 'נכון! לכן המרחק ממרכז כדור הארץ לפסגת הר צ׳ימבורסו באקוודור גדול יותר מאשר לאוורסט!' },
+                { id: 104, age: 18, cat: 'science', t: false, q: 'קליפת הפלדה של ספינה לא טובעת בגלל חוק פסקל.', e: 'לא — היא צפה בגלל חוק ארכימדס (ציפה) בגלל שהאוויר שבתוכה מוריד את הצפיפות הכוללת.' },
+                { id: 105, age: 18, cat: 'science', t: true, q: 'שמיים הם כחולים כי אורך הגל הקצר של האור הכחול מתפזר יותר באטמוספרה.', e: 'נכון! התופעה נקראת "פיזור ריילי" והיא גם הסיבה שהשקיעות אדומות.' },
+                { id: 106, age: 18, cat: 'science', t: false, q: 'בטמפרטורה של מינוס 40 מעלות, צלזיוס ופרנהייט הם מספרים הפוכים.', e: 'פייק — מינוס 40 מעלות זה בדיוק אותו מספר בשני הסולמות (-40°C = -40°F)!' },
+                { id: 107, age: 18, cat: 'science', t: true, q: 'כל הזהב שהתגלה בעולם מאז ומעולם נכנס לקובייה בגודל של כ-22 מטר.', e: 'מטורף אבל אמיתי! זהב הוא חומר דחוס ונדיר מאוד יחסית לחומרים אחרים.' },
+                { id: 108, age: 18, cat: 'science', t: false, q: 'קרינת מיקרוגל הופכת את האוכל לרדיואקטיבי ברמה זעירה.', e: 'פייק! מיקרוגל הוא קרינה בלתי מייננת שרק מרטיטה מולקולות מים ויוצרת חום — אפס רדיואקטיביות.' },
+                { id: 109, age: 18, cat: 'science', t: true, q: 'בתנאים נדירים של לחץ וטמפרטורה (נקודה משולשת), מים יכולים לרתוח ולקפוא בו-זמנית.', e: 'נכון! ב"נקודה המשולשת" של המים מתקיימים שלושת מצבי הצבירה (מוצק, נוזל, גז) בשיווי משקל.' },
+                { id: 110, age: 18, cat: 'science', t: false, q: 'מדענים גילו שאלקטרונים סובבים סביב הגרעין בדיוק כמו כוכבי לכת.', e: 'זה מודל מיושן! בפועל אלקטרונים מתקיימים כ"ענני הסתברות" קוונטיים (אורביטלים).' },
 
-      const prefix = timedOut
-        ? "נגמר הזמן! "
-        : isCorrect
-        ? "בול! "
-        : "לא הפעם — ";
-      revealBox.textContent = prefix + item.note;
-      nextRow.style.display = "flex";
-    }
+                // Animals (10)
+                { id: 111, age: 18, cat: 'animals', t: true, q: 'נקבת הלטאה כוח קומודו יכולה להמליט צאצאים בלי זכר (רביית בתולים).', e: 'אמיתי! בתופעה שנקראת פרתנוגנזה, כוח קומודו יכולה לשכפל את עצמה ללא הפריה.' },
+                { id: 112, age: 18, cat: 'animals', t: false, q: 'פילים זקנים הולכים בכוונה למקום סודי שנקרא "בית קברות לפילים".', e: 'מיתוס! פילים זקנים ששיניהם נשחקו נוטים להתרכז ליד ביצות כי קל להם יותר ללעוס צמחייה רכה שם.' },
+                { id: 113, age: 18, cat: 'animals', t: true, q: 'דובון מים (טארדיגרד) יכול לשרוד בוואקום של החלל ובהקפאה עמוקה.', e: 'נכון! הוא אחד היצורים העמידים ביותר על כדור הארץ ונכנס למצב "שינה יבשה".' },
+                { id: 114, age: 18, cat: 'animals', t: false, q: 'כל הנחשים הארסיים מטילים ביצים ואין נחשים שמשריצים חיים.', e: 'פייק! צפעים רבים וכן פתן ים או נחש אנקונדה משריצים צאצאים חיים.' },
+                { id: 115, age: 18, cat: 'animals', t: true, q: 'ליוויתנים כחולים הם בעלי החיים הגדולים ביותר שחיו אי פעם — גדולים יותר מדינוזאורים.', e: 'אמיתי! לוויתן כחול מגיע לאורך של 30 מטר ומשקל של 150–180 טון.' },
+                { id: 116, age: 18, cat: 'animals', t: false, q: 'שור מתעצבן ורץ לעבר בד בצבע אדום כי הצבע מעורר אצלו תוקפנות.', e: 'פייק! פרים הם עיוורי צבעים לאדום-ירוק. הם תוקפים בגלל תנועת הנפנוף של הבד.' },
+                { id: 117, age: 18, cat: 'animals', t: true, q: 'לכרישים אין עצמות בגוף — כל השלד שלהם עשוי מסחוס.', e: 'נכון! זה הופך אותם לגמישים וקלי משקל במים.' },
+                { id: 118, age: 18, cat: 'animals', t: false, q: 'אין יונק שמטיל ביצים בימינו.', e: 'פייק! הברווזן (פלטיפוס) והקיפודן מאוסטרליה הם יונקים לכל דבר שמטילים ביצים!' },
+                { id: 119, age: 18, cat: 'animals', t: true, q: 'חתולים לא יכולים להרגיש טעם מתוק.', e: 'נכון! חסר להם הגן שאחראי על קולטן הטעם המתוק בלשון.' },
+                { id: 120, age: 18, cat: 'animals', t: false, q: 'אחרי שכורתים לשלשול את הגוף לשניים, שני החצאים הופכים לשני שלשולים.', e: 'מיתוס! ברוב המקרים רק החלק הקדמי עם האיברים החיוניים יכול לשרוד.' },
 
-    document.getElementById("factBtn").onclick = () => revealAnswer(true);
-    document.getElementById("fakeBtn").onclick = () => revealAnswer(false);
-    nextBtn.onclick = () => { index++; renderQuestion(); };
+                // Tech & Gaming (10)
+                { id: 121, age: 18, cat: 'tech', t: true, q: 'לפני שמכונת המחשבה הומצאה, המילה "מחשב" (Computer) תיארה בני אדם.', e: 'נכון! במאה ה-19 ובתחילת ה-20 נשים וגברים שעשו חישובים מתמטיים נקראו "מחשבים".' },
+                { id: 122, age: 18, cat: 'tech', t: false, q: 'פיצול אתרי קוד פתוח או חציית סף של 100GB הורס מהירות כונן SSD.', e: 'פייק! כונני SSD מודרניים אמינים ומהירים גם בקיבולת גבוהה — פשוט רצוי לא להשאיר 0% פנוי.' },
+                { id: 123, age: 18, cat: 'tech', t: true, q: 'מתכנתת בשם עדה לאבלייס כתבה את האלגוריתם הראשון בעולם בשנת 1843.', e: 'נכון! היא חזתה שמחשבים יוכלו לא רק לחשב מספרים אלא גם להלחין מוזיקה ולעבוד עם סמלים.' },
+                { id: 124, age: 18, cat: 'tech', t: false, q: 'מצב גלישה בסתר (Incognito) מסתיר את הפעילות שלכם גם מספק האינטרנט.', e: 'פייק! הוא רק לא שומר היסטוריה ועוגיות במכשיר עצמו — ספק האינטרנט עדיין רואה הכל.' },
+                { id: 125, age: 18, cat: 'tech', t: true, q: 'רובי קוד האבטחה של הרשת עובדים כיום על קושי של פירוק מספרים ראשוניים ענקיים.', e: 'אמיתי! הצפנת RSA מבוססת על זה שקל לכפול שני מספרים ראשוניים ענקיים, אך קשה מאוד לפרק חזרה.' },
+                { id: 126, age: 18, cat: 'tech', t: false, q: 'האלגוריתם של נטפליקס ויוטיוב מבין בדיוק את העלילה של כל סרט.', e: 'פייק! הוא מנתח בעיקר דפוסי צפייה של מיליוני משתמשים דומים ותגיות מטא-דאטה.' },
+                { id: 127, age: 18, cat: 'tech', t: true, q: 'שפה שנקראת COBOL משנות ה-60 עדיין מריצה חלק גדול ממערכות הבנקאות בעולם.', e: 'נכון! מיליארדי עסקאות כרטיסי אשראי ובנקים עדיין עוברות דרכה.' },
+                { id: 128, age: 18, cat: 'tech', t: false, q: 'צפייה במסך קרוב מאוד גורמת לנזק קבוע ותמידי לעיניים.', e: 'פייק! זה גורם לעייפות ומאמץ זמני בעיניים, אבל לא פוגע בהן באופן קבוע.' },
+                { id: 129, age: 18, cat: 'tech', t: true, q: 'משפט הפריסה (P vs NP) הוא אחד משבעת פרסי המילניום שעדיין לא נפתר.', e: 'נכון! מי שיוכיח אם בעיות שקל לבדוק קל גם לפתור יזכה במיליון דולר.' },
+                { id: 130, age: 18, cat: 'tech', t: false, q: 'אפל פיתחה את רעיון העכבר והממשק הגרפי (חלונות) לגמרי מאפס.', e: 'פייק! היא שאבה השראה עצומה מביקור במעבדות Xerox PARC בשנות ה-70.' },
 
-    document.getElementById("restartBtn").onclick = () => {
-      index = 0;
-      score = 0;
-      scoreBadge.textContent = "ניקוד כיתה: 0";
-      endArea.style.display = "none";
-      gameArea.style.display = "block";
-      renderQuestion();
-    };
+                // History (10)
+                { id: 131, age: 18, cat: 'history', t: true, q: 'באולימפיאדות של תחילת המאה ה-20 העניקו מדליות על ספרות, ציור ואדריכלות.', e: 'אמיתי! בין 1912 ל-1948 אמנים התחרו באולימפיאדה על יצירות בנושא ספורט.' },
+                { id: 132, age: 18, cat: 'history', t: false, q: 'בגלל מגפת המוות השחור הומצא השיר "יונתן הקטן".', e: 'פייק! יש תיאוריה כזו על שירים אחרים (כמו Ring a Ring o\' Roses), אבל לא על יונתן הקטן.' },
+                { id: 133, age: 18, cat: 'history', t: true, q: 'רוסיה מכרה את אלסקה לארה"ב ב-1867 במחיר של בערך 2 סנט לאקר.', e: 'נכון! העסקה נחשבה אז ל"שטות של סיוארד" עד שגילו שם זהב ונפט.' },
+                { id: 134, age: 18, cat: 'history', t: false, q: 'אייזק ניוטון המציא את הדלת לכלב ולחתול, ומדדו את הרוחב לפי החתול.', e: 'פייק (אגדה אורבנית)! דלתות קטנות לחיות היו קיימות כבר בימי הביניים.' },
+                { id: 135, age: 18, cat: 'history', t: true, q: 'המנהיג הצרפתי נפוליאון הותקף פעם על ידי אלפי ארנבים במהלך ציד.', e: 'נכון! ארגנו לו ציד עם ארנבים מבויתים שלא פחדו, והם רצו אליו בלהקה כדי לקבל אוכל!' },
+                { id: 136, age: 18, cat: 'history', t: false, q: 'מלחמת מאה השנים נמשכה בדיוק 100 שנים שלמות.', e: 'פייק! היא נמשכה 116 שנים (1337–1453) עם הפוגות ארוכות באמצע.' },
+                { id: 137, age: 18, cat: 'history', t: true, q: 'אימפריית האינקה בנתה את המערכת החשבונאית שלה בעזרת קשרים בחוטים צבעוניים (קיפו).', e: 'אמיתי! לא היה להם כתב רגיל, והם העבירו מידע מורכב ומיסים בעזרת קשרים.' },
+                { id: 138, age: 18, cat: 'history', t: false, q: 'מצפן החקלאות הסיני המציא את שער הדולר האמריקאי.', e: 'פייק! סימן הדולר ($) התפתח מקיצור של "PS" עבור הפזו הספרדי.' },
+                { id: 139, age: 18, cat: 'history', t: true, q: 'במאה ה-17 בהולנד, פקעת אחת של פרח צבעוני נמכרה במחיר של בית.', e: 'נכון! זה היה "שיגעון הצבעונים" — אחת הבועות הכלכליות המפורסמות בהיסטוריה.' },
+                { id: 140, age: 18, cat: 'history', t: false, q: 'היטלר וסטלין נפגשו פעם למשחק שחמט בבית קפה בווינה ב-1913.', e: 'פייק! שניהם אמנם גרו בווינה ב-1913, אבל אין שום עדות שנפגשו אי פעם.' },
 
-    document.getElementById("toggleTimerBtn").onclick = (e) => {
-      timerEnabled = !timerEnabled;
-      e.target.textContent = timerEnabled ? "כבה טיימר" : "טיימר 15 שנ'";
-      if (timerEnabled) startTimer();
-      else {
-        stopTimer();
-        timerBadge.textContent = "טיימר: כבוי";
-      }
-    };
+                // Body & Food (10)
+                { id: 141, age: 18, cat: 'food', t: true, q: 'שתיית כמות קיצונית של מים בזמן קצר עלולה להיות קטלנית (הרעלת מים).', e: 'נכון! עודף מים מדלל את רמת הנתרן בדם וגורם לבצקת במוח.' },
+                { id: 142, age: 18, cat: 'food', t: false, q: 'ציפורניים ושיער ממשיכים לגדול גם אחרי המוות.', e: 'פייק! העור פשוט מתייבש ומתכווץ לאחור, מה שגורם לשיער ולציפורניים להיראות ארוכים יותר.' },
+                { id: 143, age: 18, cat: 'food', t: true, q: 'רוב הטעם שאנחנו חווים באוכל מגיע בכלל מחוש הריח שלנו.', e: 'אמיתי! הלשון מזהה רק 5 טעמים בסיסיים; כל העושר של האוכל מגיע מארומה דרך האף.' },
+                { id: 144, age: 18, cat: 'food', t: false, q: 'שוקולד גורם ישירות לפצעונים (אקנה) אצל כל מי שאוכל ממנו.', e: 'פייק! מחקרים מראים ששוקולד מריר לא גורם לאקנה; הגורם קשור יותר להורמונים ולמדד גליקמי גבוה.' },
+                { id: 145, age: 18, cat: 'food', t: true, q: 'יש בגוף האדם יותר חיידקים מאשר תאים אנושיים (או ביחס כמעט 1:1).', e: 'נכון! המיקרוביום במעי חיוני לעיכול, לחיסון ואפילו למצב הרוח שלנו.' },
+                { id: 146, age: 18, cat: 'food', t: false, q: 'אכילת תפוחי אדמה ירוקים היא פשוט פחות טעימה, אבל בטוחה לגמרי.', e: 'פייק! החלק הירוק מכיל סולנין, רעל טבעי שבכמות גבוהה גורם לבחילות ולהרעלה.' },
+                { id: 147, age: 18, cat: 'food', t: true, q: 'וסאבי אמיתי ביפן הוא שורש יקר; רוב מה שמוגש במסעדות זה חזרת צבועה.', e: 'נכון! וסאבי אמיתי מאבד טעם תוך רבע שעה מהגירוד, ולכן ב-95% מהמסעדות מגישים חיקוי.' },
+                { id: 148, age: 18, cat: 'food', t: false, q: 'לשון אדם היא השריר החזק ביותר בגוף האדם.', e: 'מיתוס! הלשון מורכבת מ-8 שרירים והיא גמישה מאוד, אבל שריר הלסת (המסטר) ושריר הירך חזקים ממנה בהרבה.' },
+                { id: 149, age: 18, cat: 'food', t: true, q: 'בבשר, בטטות ואגוזים שונים יש קרינה רדיואקטיבית טבעית (למשל אשלגן-40 בבננה).', e: 'נכון! המינון זעיר ולא מזיק בכלל — יש אפילו מדד לא רשמי בשם "מנת קרינה של בננה".' },
+                { id: 150, age: 18, cat: 'food', t: false, q: 'אלכוהול מחמם את הגוף כשקר בחוץ.', e: 'פייק מסוכן! אלכוהול מרחיב כלי דם בעור, מה שנותן תחושת חום מזויפת אך גורם לגוף לאבד חום מהר יותר.' }
+            ];
 
-    document.getElementById("fsBtn").onclick = () => {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
-      else document.exitFullscreen?.();
-    };
+            // ==========================================
+            // State
+            // ==========================================
+            const state = {
+                selectedAges: new Set([9, 14, 18]),
+                selectedCat: 'all',
+                mode: 'coop', // 'coop' | 'comp'
+                qCount: '10', // '10' | '20' | 'all'
+                timerSec: 0,
+                playerCount: 2,
+                players: Array.from({ length: 8 }, (_, i) => ({ name: `שחקן ${i + 1}`, score: 0 })),
+                seenIds: new Set(),
+                leaderboard: {}, // { [name]: { wins: number, points: number } }
+                muted: false,
+                deck: [],
+                currentIdx: 0,
+                turnPlayerIdx: 0,
+                coopScore: 0,
+                streak: 0,
+                answered: false,
+                timerHandle: null,
+                timeLeft: 0,
+                confirmAction: null
+            };
 
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "1") revealAnswer(true);
-      if (e.key === "2") revealAnswer(false);
-      if (e.key === " " || e.key === "Enter") {
-        if (answered && index < QUESTIONS.length) {
-          e.preventDefault();
-          index++;
-          renderQuestion();
-        }
-      }
-      if (e.key.toLowerCase() === "f") {
-        document.getElementById("fsBtn").click();
-      }
-    });
+            // ==========================================
+            // Audio (Web Audio API)
+            // ==========================================
+            let audioCtx = null;
+            function ensureAudio() {
+                if (state.muted) return null;
+                if (!audioCtx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (Ctx) audioCtx = new Ctx();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+                return audioCtx;
+            }
 
-    function launchConfetti() {
-      const canvas = document.getElementById("confetti");
-      const ctx = canvas.getContext("2d");
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      const colors = ["#ef4444", "#facc15", "#22c55e", "#38bdf8", "#f97316"];
-      const pieces = Array.from({ length: 120 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * -canvas.height,
-        r: 6 + Math.random() * 8,
-        d: 2 + Math.random() * 4,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        tilt: Math.random() * 10
-      }));
-      let frames = 0;
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        pieces.forEach(p => {
-          ctx.fillStyle = p.color;
-          ctx.fillRect(p.x, p.y, p.r, p.r * 0.65);
-          p.y += p.d;
-          p.x += Math.sin(frames * 0.05 + p.tilt) * 1.5;
-        });
-        frames++;
-        if (frames < 220) requestAnimationFrame(draw);
-        else ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-      draw();
-    }
+            function playTone(freq, duration, type = 'sine', vol = 0.08, delay = 0) {
+                const ctx = ensureAudio();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+                gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + duration);
+            }
 
-    renderQuestion();
-  </script>
+            const sfx = {
+                click: () => playTone(520, 0.06, 'triangle', 0.06),
+                win: () => {
+                    playTone(523.25, 0.12, 'triangle', 0.09, 0);
+                    playTone(659.25, 0.12, 'triangle', 0.09, 0.09);
+                    playTone(783.99, 0.22, 'triangle', 0.1, 0.18);
+                },
+                lose: () => {
+                    playTone(260, 0.16, 'sawtooth', 0.06, 0);
+                    playTone(200, 0.24, 'sawtooth', 0.06, 0.13);
+                },
+                tick: () => playTone(880, 0.04, 'sine', 0.035)
+            };
+
+            // ==========================================
+            // Storage Helpers
+            // ==========================================
+            function loadStorage() {
+                try {
+                    const pRaw = localStorage.getItem(STORAGE_PLAYERS);
+                    if (pRaw) {
+                        const parsed = JSON.parse(pRaw);
+                        if (typeof parsed.playerCount === 'number' && parsed.playerCount >= 2 && parsed.playerCount <= 8) {
+                            state.playerCount = parsed.playerCount;
+                        }
+                        if (Array.isArray(parsed.names)) {
+                            parsed.names.forEach((n, idx) => {
+                                if (state.players[idx] && typeof n === 'string' && n.trim()) {
+                                    state.players[idx].name = n.trim().slice(0, 14);
+                                }
+                            });
+                        }
+                    }
+
+                    const sRaw = localStorage.getItem(STORAGE_SEEN);
+                    if (sRaw) {
+                        const arr = JSON.parse(sRaw);
+                        if (Array.isArray(arr)) state.seenIds = new Set(arr);
+                    }
+
+                    const lRaw = localStorage.getItem(STORAGE_LB);
+                    if (lRaw) {
+                        const obj = JSON.parse(lRaw);
+                        if (obj && typeof obj === 'object') state.leaderboard = obj;
+                    }
+                } catch (_) {}
+            }
+
+            function savePlayers() {
+                try {
+                    localStorage.setItem(STORAGE_PLAYERS, JSON.stringify({
+                        playerCount: state.playerCount,
+                        names: state.players.map(p => p.name)
+                    }));
+                } catch (_) {}
+            }
+
+            function saveSeen() {
+                try {
+                    localStorage.setItem(STORAGE_SEEN, JSON.stringify(Array.from(state.seenIds)));
+                } catch (_) {}
+            }
+
+            function saveLeaderboard() {
+                try {
+                    localStorage.setItem(STORAGE_LB, JSON.stringify(state.leaderboard));
+                } catch (_) {}
+            }
+
+            // ==========================================
+            // UI Helpers
+            // ==========================================
+            const el = (id) => document.getElementById(id);
+
+            function showScreen(name) {
+                ['home', 'game', 'end'].forEach(s => {
+                    el(`screen-${s}`).classList.add('hidden');
+                });
+                const target = el(`screen-${name}`);
+                target.classList.remove('hidden', 'screen-in');
+                void target.offsetWidth;
+                target.classList.add('screen-in');
+
+                el('top-bar').classList.toggle('hidden', name !== 'game');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function showToast(msg) {
+                const t = el('toast');
+                t.textContent = msg;
+                t.classList.remove('hidden');
+                clearTimeout(showToast._timer);
+                showToast._timer = setTimeout(() => t.classList.add('hidden'), 2400);
+            }
+
+            function launchConfetti() {
+                const colors = ['#2DD4BF', '#FB7185', '#FDE047', '#38BDF8', '#A78BFA'];
+                for (let i = 0; i < 32; i++) {
+                    const p = document.createElement('div');
+                    p.className = 'confetti';
+                    const size = 8 + Math.random() * 8;
+                    p.style.width = size + 'px';
+                    p.style.height = size + 'px';
+                    p.style.left = Math.random() * 100 + 'vw';
+                    p.style.backgroundColor = colors[i % colors.length];
+                    p.style.border = '2px solid #0F172A';
+                    p.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
+                    const dur = 1.6 + Math.random() * 1.4;
+                    p.style.animationDuration = dur + 's';
+                    p.style.animationDelay = Math.random() * 0.25 + 's';
+                    document.body.appendChild(p);
+                    setTimeout(() => p.remove(), (dur + 0.4) * 1000);
+                }
+            }
+
+            function openConfirm(title, desc, onConfirm) {
+                el('confirm-title').textContent = title;
+                el('confirm-desc').textContent = desc;
+                state.confirmAction = onConfirm;
+                el('modal-confirm').classList.remove('hidden');
+            }
+
+            // ==========================================
+            // Render Setup Controls
+            // ==========================================
+            function renderCategories() {
+                const box = el('category-pills');
+                box.innerHTML = '';
+                CATEGORIES.forEach(cat => {
+                    const active = state.selectedCat === cat.id;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `shrink-0 px-3 py-1.5 rounded-2xl border-2 border-navy text-xs font-black flex items-center gap-1 transition active:translate-y-0.5 ${
+                        active ? `${cat.bg} text-navy shadow-[0_3px_0_#0F172A]` : 'bg-cream text-navy/70'
+                    }`;
+                    btn.innerHTML = `<span>${cat.icon}</span><span>${cat.name}</span>`;
+                    btn.addEventListener('click', () => {
+                        sfx.click();
+                        state.selectedCat = cat.id;
+                        renderCategories();
+                        updateAvailableCounter();
+                    });
+                    box.appendChild(btn);
+                });
+            }
+
+            function updateAgeButtons() {
+                document.querySelectorAll('.age-btn').forEach(btn => {
+                    const age = Number(btn.dataset.age);
+                    const active = state.selectedAges.has(age);
+                    const colorMap = { 9: 'bg-sunny', 14: 'bg-skyb', 18: 'bg-pink-300' };
+                    btn.className = `age-btn neo-btn rounded-2xl py-2 px-1 text-center ${
+                        active ? colorMap[age] : 'bg-cream opacity-55'
+                    }`;
+                });
+                updateAvailableCounter();
+            }
+
+            function updateModeButtons() {
+                const coop = el('mode-coop');
+                const comp = el('mode-comp');
+                const box = el('player-setup-box');
+
+                if (state.mode === 'coop') {
+                    coop.className = 'neo-btn rounded-2xl p-2.5 text-right bg-sunny';
+                    comp.className = 'neo-btn rounded-2xl p-2.5 text-right bg-cream';
+                    box.classList.add('hidden');
+                } else {
+                    comp.className = 'neo-btn rounded-2xl p-2.5 text-right bg-sunny';
+                    coop.className = 'neo-btn rounded-2xl p-2.5 text-right bg-cream';
+                    box.classList.remove('hidden');
+                    renderPlayerInputs();
+                }
+            }
+
+            function renderPlayerInputs() {
+                el('pcount-display').textContent = state.playerCount;
+                const grid = el('player-inputs-grid');
+                grid.innerHTML = '';
+
+                for (let i = 0; i < state.playerCount; i++) {
+                    const st = PLAYER_STYLES[i % PLAYER_STYLES.length];
+                    const wrap = document.createElement('div');
+                    wrap.className = `flex items-center gap-2 px-2.5 py-1.5 rounded-2xl border-2 border-navy ${st.soft}`;
+
+                    const icon = document.createElement('span');
+                    icon.className = 'text-base shrink-0';
+                    icon.textContent = st.icon;
+
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.maxLength = 14;
+                    input.placeholder = 'שם השחקן';
+                    input.value = state.players[i].name;
+                    input.setAttribute('aria-label', `שם שחקן ${i + 1}`);
+                    input.className = 'w-full bg-transparent font-extrabold text-xs text-navy focus:outline-none';
+                    input.addEventListener('input', (e) => {
+                        state.players[i].name = e.target.value;
+                        savePlayers();
+                    });
+
+                    wrap.appendChild(icon);
+                    wrap.appendChild(input);
+                    grid.appendChild(wrap);
+                }
+            }
+
+            function getFilteredPool() {
+                return QUESTIONS.filter(q =>
+                    state.selectedAges.has(q.age) &&
+                    (state.selectedCat === 'all' || q.cat === state.selectedCat)
+                );
+            }
+
+            function updateAvailableCounter() {
+                const pool = getFilteredPool();
+                const unseen = pool.filter(q => !state.seenIds.has(q.id));
+                el('available-counter').textContent = `${unseen.length} שאלות חדשות זמינות מתוך ${pool.length}`;
+            }
+
+            function setPlayerCount(next) {
+                const clamped = Math.max(2, Math.min(8, next));
+                if (clamped === state.playerCount) return;
+                sfx.click();
+                state.playerCount = clamped;
+                renderPlayerInputs();
+                savePlayers();
+            }
+
+            // ==========================================
+            // Leaderboard Modal
+            // ==========================================
+            function renderLeaderboard() {
+                const list = el('lb-list');
+                const entries = Object.entries(state.leaderboard)
+                    .map(([name, data]) => ({ name, wins: data.wins || 0, points: data.points || 0 }))
+                    .sort((a, b) => (b.wins - a.wins) || (b.points - a.points));
+
+                if (entries.length === 0) {
+                    list.innerHTML = `<div class="text-center py-8 text-xs font-bold text-navy/60">עדיין אין ניצחונות שמורים.<br>שחקו במצב ״תחרותי״ כדי להופיע בטבלה!</div>`;
+                    return;
+                }
+
+                const medals = ['🥇', '🥈', '🥉'];
+                list.innerHTML = '';
+                entries.forEach((entry, idx) => {
+                    const row = document.createElement('div');
+                    row.className = `flex items-center justify-between px-3 py-2.5 rounded-2xl border-2 border-navy ${
+                        idx === 0 ? 'bg-sunny/50' : idx === 1 ? 'bg-slate-100' : idx === 2 ? 'bg-amber-100/70' : 'bg-cream'
+                    }`;
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-lg w-6 text-center shrink-0">${medals[idx] || (idx + 1)}</span>
+                            <span class="font-extrabold text-sm text-navy truncate">${escapeHtml(entry.name)}</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs font-black shrink-0">
+                            <span class="bg-white border border-navy rounded-full px-2 py-0.5">🏆 ${entry.wins}</span>
+                            <span class="bg-teal/30 border border-navy rounded-full px-2 py-0.5">⭐ ${entry.points}</span>
+                        </div>
+                    `;
+                    list.appendChild(row);
+                });
+            }
+
+            function escapeHtml(str) {
+                return String(str).replace(/[&<>"']/g, s => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[s]));
+            }
+
+            // ==========================================
+            // Game Flow
+            // ==========================================
+            function shuffle(arr) {
+                const copy = arr.slice();
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            }
+
+            function startGame() {
+                sfx.click();
+                const pool = getFilteredPool();
+                if (pool.length === 0) {
+                    showToast('בחרו לפחות טווח גילאים אחד!');
+                    return;
+                }
+
+                // Prefer unseen questions first
+                const unseen = shuffle(pool.filter(q => !state.seenIds.has(q.id)));
+                const seen = shuffle(pool.filter(q => state.seenIds.has(q.id)));
+                let combined = unseen.concat(seen);
+
+                if (unseen.length === 0) {
+                    showToast('סיימתם את כל השאלות בסינון! מערבבים מחדש 🎲');
+                }
+
+                const limit = state.qCount === 'all' ? combined.length : Math.min(Number(state.qCount), combined.length);
+                state.deck = combined.slice(0, limit);
+                state.currentIdx = 0;
+                state.turnPlayerIdx = 0;
+                state.coopScore = 0;
+                state.streak = 0;
+
+                // Clean default names if empty
+                for (let i = 0; i < state.playerCount; i++) {
+                    if (!state.players[i].name.trim()) state.players[i].name = `שחקן ${i + 1}`;
+                    state.players[i].score = 0;
+                }
+                savePlayers();
+
+                showScreen('game');
+                renderQuestion();
+            }
+
+            function stopTimer() {
+                if (state.timerHandle) {
+                    clearInterval(state.timerHandle);
+                    state.timerHandle = null;
+                }
+            }
+
+            function renderQuestion() {
+                stopTimer();
+                state.answered = false;
+                const q = state.deck[state.currentIdx];
+                const cat = CATEGORIES.find(c => c.id === q.cat) || CATEGORIES[0];
+                const ageMeta = AGE_META[q.age] || { label: `${q.age}+`, bg: 'bg-sunny/60' };
+
+                // Mark as seen
+                state.seenIds.add(q.id);
+                saveSeen();
+
+                // HUD
+                el('hud-progress').textContent = `שאלה ${state.currentIdx + 1} / ${state.deck.length}`;
+                el('hud-streak').textContent = `🔥 ${state.streak}`;
+                el('hud-bar').style.width = `${Math.round(((state.currentIdx + 1) / state.deck.length) * 100)}%`;
+
+                // Turn Banner (Competitive)
+                const turnBanner = el('turn-banner');
+                if (state.mode === 'comp') {
+                    turnBanner.classList.remove('hidden');
+                    const pIdx = state.turnPlayerIdx;
+                    const p = state.players[pIdx];
+                    const st = PLAYER_STYLES[pIdx % PLAYER_STYLES.length];
+                    el('turn-icon').textContent = st.icon;
+                    el('turn-icon').className = `w-8 h-8 rounded-xl border-2 border-navy flex items-center justify-center text-base ${st.bg} ${st.text}`;
+                    el('turn-name').textContent = p.name;
+
+                    const mini = el('mini-scores');
+                    mini.innerHTML = '';
+                    for (let i = 0; i < state.playerCount; i++) {
+                        const ps = PLAYER_STYLES[i % PLAYER_STYLES.length];
+                        const badge = document.createElement('span');
+                        badge.className = `shrink-0 px-2 py-0.5 rounded-full border-2 border-navy text-[11px] font-black ${
+                            i === pIdx ? `${ps.bg} ${ps.text}` : 'bg-cream text-navy'
+                        }`;
+                        badge.textContent = `${ps.icon} ${state.players[i].score}`;
+                        mini.appendChild(badge);
+                    }
+                } else {
+                    turnBanner.classList.add('hidden');
+                }
+
+                // Card content
+                const catBadge = el('q-cat-badge');
+                catBadge.textContent = `${cat.icon} ${cat.name}`;
+                catBadge.className = `inline-flex items-center gap-1 px-3 py-1 rounded-full border-2 border-navy text-xs font-black ${cat.bg} text-navy`;
+
+                const ageBadge = el('q-age-badge');
+                ageBadge.textContent = ageMeta.label;
+                ageBadge.className = `px-2.5 py-1 rounded-full border-2 border-navy text-[11px] font-black ${ageMeta.bg}`;
+
+                el('q-text').textContent = q.q;
+                el('answer-buttons').classList.remove('hidden');
+                el('explanation-box').classList.add('hidden');
+                el('question-card').classList.remove('shake');
+
+                // Timer
+                const tBadge = el('timer-badge');
+                if (state.timerSec > 0) {
+                    state.timeLeft = state.timerSec;
+                    tBadge.textContent = state.timeLeft;
+                    tBadge.className = 'px-2.5 py-1 rounded-full border-2 border-navy text-xs font-black bg-sunny text-navy min-w-[44px] text-center';
+                    tBadge.classList.remove('hidden');
+                    state.timerHandle = setInterval(() => {
+                        state.timeLeft -= 1;
+                        tBadge.textContent = state.timeLeft;
+                        if (state.timeLeft <= 3 && state.timeLeft > 0) {
+                            tBadge.className = 'px-2.5 py-1 rounded-full border-2 border-navy text-xs font-black bg-coral text-white min-w-[44px] text-center';
+                            sfx.tick();
+                        }
+                        if (state.timeLeft <= 0) {
+                            stopTimer();
+                            submitAnswer(null); // Time out
+                        }
+                    }, 1000);
+                } else {
+                    tBadge.classList.add('hidden');
+                }
+            }
+
+            function submitAnswer(userChoice) {
+                if (state.answered) return;
+                state.answered = true;
+                stopTimer();
+
+                const q = state.deck[state.currentIdx];
+                const isCorrect = userChoice === q.t;
+
+                el('answer-buttons').classList.add('hidden');
+                el('explanation-box').classList.remove('hidden');
+
+                const banner = el('result-banner');
+                const title = el('result-title');
+                const truth = el('result-truth-label');
+                el('result-exp').textContent = q.e;
+
+                truth.textContent = q.t ? 'התשובה הנכונה: ✓ אמת!' : 'התשובה הנכונה: ✗ פייק!';
+
+                if (isCorrect) {
+                    state.streak += 1;
+                    if (state.mode === 'coop') state.coopScore += 1;
+                    else state.players[state.turnPlayerIdx].score += 1;
+
+                    banner.className = 'rounded-2xl border-2 border-navy p-3.5 text-center bg-teal text-navy';
+                    title.textContent = state.streak >= 3 ? `בול! רצף לוהט של ${state.streak}! 🔥` : 'בול פגיעה! 🎉';
+                    sfx.win();
+                    launchConfetti();
+                } else {
+                    state.streak = 0;
+                    banner.className = 'rounded-2xl border-2 border-navy p-3.5 text-center bg-coral text-white';
+                    title.textContent = userChoice === null ? 'נגמר הזמן! ⏰' : 'אופס, נפלתם בפח! 😅';
+                    sfx.lose();
+                    el('question-card').classList.add('shake');
+                }
+
+                el('hud-streak').textContent = `🔥 ${state.streak}`;
+                el('btn-next').textContent = state.currentIdx + 1 >= state.deck.length ? 'לסיכום והתוצאות 🏆' : 'לשאלה הבאה ⬅️';
+            }
+
+            function nextQuestion() {
+                sfx.click();
+                if (state.currentIdx + 1 >= state.deck.length) {
+                    finishGame();
+                    return;
+                }
+                state.currentIdx += 1;
+                if (state.mode === 'comp') {
+                    state.turnPlayerIdx = (state.turnPlayerIdx + 1) % state.playerCount;
+                }
+                renderQuestion();
+            }
+
+            function finishGame() {
+                stopTimer();
+                const endScores = el('end-scores');
+                endScores.innerHTML = '';
+
+                if (state.mode === 'coop') {
+                    const total = state.deck.length;
+                    const pct = Math.round((state.coopScore / total) * 100);
+                    el('end-title').textContent = pct >= 80 ? 'גאונים! אלופי הידע!' : pct >= 50 ? 'כל הכבוד צוות!' : 'אימון מעולה למוח!';
+                    el('end-subtitle').textContent = `עניתם נכון על ${state.coopScore} מתוך ${total} שאלות (${pct}%)`;
+                    endScores.innerHTML = `
+                        <div class="bg-sunny/40 border-2 border-navy rounded-2xl p-4 text-center">
+                            <div class="text-xs font-black text-navy/70">ציון משותף</div>
+                            <div class="font-display text-4xl font-bold text-navy mt-1">${state.coopScore} / ${total}</div>
+                        </div>
+                    `;
+                    if (pct >= 70) launchConfetti();
+                } else {
+                    const active = state.players.slice(0, state.playerCount)
+                        .map((p, idx) => ({ name: p.name.trim() || `שחקן ${idx + 1}`, score: p.score, idx }))
+                        .sort((a, b) => b.score - a.score);
+
+                    const topScore = active[0].score;
+                    const winners = active.filter(p => p.score === topScore);
+
+                    // Save to persistent leaderboard
+                    active.forEach(p => {
+                        if (!state.leaderboard[p.name]) state.leaderboard[p.name] = { wins: 0, points: 0 };
+                        state.leaderboard[p.name].points += p.score;
+                        if (p.score === topScore && topScore > 0) state.leaderboard[p.name].wins += 1;
+                    });
+                    saveLeaderboard();
+
+                    el('end-title').textContent = winners.length > 1 ? 'תיקו מטורף!' : `${winners[0].name} ניצח/ה!`;
+                    el('end-subtitle').textContent = 'התוצאות נשמרו בטבלת הניצחונות של הטלפון 🏆';
+
+                    const medals = ['🥇', '🥈', '🥉'];
+                    active.forEach((p, rank) => {
+                        const st = PLAYER_STYLES[p.idx % PLAYER_STYLES.length];
+                        const row = document.createElement('div');
+                        row.className = `flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 border-navy ${
+                            rank === 0 ? 'bg-sunny' : 'bg-cream'
+                        }`;
+                        row.innerHTML = `
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg">${medals[rank] || (rank + 1)}</span>
+                                <span class="text-base">${st.icon}</span>
+                                <span class="font-extrabold text-sm text-navy">${escapeHtml(p.name)}</span>
+                            </div>
+                            <span class="font-display font-bold text-base text-navy">${p.score} נק׳</span>
+                        `;
+                        endScores.appendChild(row);
+                    });
+                    launchConfetti();
+                }
+
+                updateAvailableCounter();
+                showScreen('end');
+            }
+
+            // ==========================================
+            // Sharing
+            // ==========================================
+            async function shareGame() {
+                sfx.click();
+                const shareData = {
+                    title: 'אמת או פייק',
+                    text: 'משחק אמת או פייק משפחתי עם שאלות מפתיעות ומכשילות למגוון גילאים!',
+                    url: window.location.href
+                };
+
+                if (navigator.share) {
+                    try {
+                        await navigator.share(shareData);
+                        return;
+                    } catch (_) {}
+                }
+
+                // Clipboard fallback
+                const dummy = document.createElement('textarea');
+                dummy.value = `${shareData.title} — ${shareData.text}\n${shareData.url}`;
+                dummy.style.position = 'fixed';
+                dummy.style.opacity = '0';
+                document.body.appendChild(dummy);
+                dummy.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('הקישור הועתק! אפשר להדביק ולשתף 📤');
+                } catch (_) {
+                    showToast('לא הצלחתי להעתיק אוטומטית');
+                }
+                dummy.remove();
+            }
+
+            // ==========================================
+            // Wire Events & Init
+            // ==========================================
+            function init() {
+                loadStorage();
+                renderCategories();
+                updateAgeButtons();
+                updateModeButtons();
+                updateAvailableCounter();
+
+                // Age toggles
+                document.querySelectorAll('.age-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        sfx.click();
+                        const age = Number(btn.dataset.age);
+                        if (state.selectedAges.has(age)) {
+                            if (state.selectedAges.size === 1) {
+                                showToast('חובה לבחור לפחות טווח גילאים אחד');
+                                return;
+                            }
+                            state.selectedAges.delete(age);
+                        } else {
+                            state.selectedAges.add(age);
+                        }
+                        updateAgeButtons();
+                    });
+                });
+
+                el('btn-age-all').addEventListener('click', () => {
+                    sfx.click();
+                    state.selectedAges = new Set([9, 14, 18]);
+                    updateAgeButtons();
+                });
+
+                // Mode toggles
+                el('mode-coop').addEventListener('click', () => {
+                    sfx.click();
+                    state.mode = 'coop';
+                    updateModeButtons();
+                });
+                el('mode-comp').addEventListener('click', () => {
+                    sfx.click();
+                    state.mode = 'comp';
+                    updateModeButtons();
+                });
+
+                // Player count
+                el('btn-pcount-minus').addEventListener('click', () => setPlayerCount(state.playerCount - 1));
+                el('btn-pcount-plus').addEventListener('click', () => setPlayerCount(state.playerCount + 1));
+
+                // Question count
+                document.querySelectorAll('.qcount-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        sfx.click();
+                        state.qCount = btn.dataset.qcount;
+                        document.querySelectorAll('.qcount-btn').forEach(b => {
+                            b.className = `qcount-btn flex-1 py-1.5 rounded-xl border-2 border-navy text-xs font-black ${
+                                b.dataset.qcount === state.qCount ? 'bg-sunny' : 'bg-cream'
+                            }`;
+                        });
+                    });
+                });
+
+                // Timer
+                document.querySelectorAll('.timer-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        sfx.click();
+                        state.timerSec = Number(btn.dataset.timer);
+                        document.querySelectorAll('.timer-btn').forEach(b => {
+                            b.className = `timer-btn flex-1 py-1.5 rounded-xl border-2 border-navy text-xs font-black ${
+                                Number(b.dataset.timer) === state.timerSec ? 'bg-sunny' : 'bg-cream'
+                            }`;
+                        });
+                    });
+                });
+
+                // Reset question history
+                el('btn-reset-history').addEventListener('click', () => {
+                    openConfirm(
+                        'לאפס היסטוריית שאלות?',
+                        'כל 150 השאלות יחזרו להיות זמינות מחדש כשאלות חדשות.',
+                        () => {
+                            state.seenIds.clear();
+                            saveSeen();
+                            updateAvailableCounter();
+                            showToast('היסטוריית השאלות אופסה! 🔄');
+                        }
+                    );
+                });
+
+                // Start / Game / End Buttons
+                el('btn-start').addEventListener('click', startGame);
+                el('btn-true').addEventListener('click', () => submitAnswer(true));
+                el('btn-fake').addEventListener('click', () => submitAnswer(false));
+                el('btn-next').addEventListener('click', nextQuestion);
+                el('btn-home').addEventListener('click', () => {
+                    stopTimer();
+                    updateAvailableCounter();
+                    showScreen('home');
+                });
+                el('btn-end-home').addEventListener('click', () => {
+                    updateAvailableCounter();
+                    showScreen('home');
+                });
+                el('btn-play-again').addEventListener('click', startGame);
+
+                // Mute
+                el('btn-mute').addEventListener('click', () => {
+                    state.muted = !state.muted;
+                    el('btn-mute').textContent = state.muted ? '🔇' : '🔊';
+                });
+
+                // Share
+                el('btn-share').addEventListener('click', shareGame);
+
+                // Leaderboard Modal
+                const openLb = () => {
+                    sfx.click();
+                    renderLeaderboard();
+                    el('modal-lb').classList.remove('hidden');
+                };
+                el('btn-open-lb').addEventListener('click', openLb);
+                el('btn-end-lb').addEventListener('click', openLb);
+                el('btn-close-lb').addEventListener('click', () => el('modal-lb').classList.add('hidden'));
+                el('btn-lb-ok').addEventListener('click', () => el('modal-lb').classList.add('hidden'));
+
+                el('btn-lb-reset-ask').addEventListener('click', () => {
+                    openConfirm(
+                        'לאפס את טבלת הניצחונות?',
+                        'כל הניצחונות והנקודות שנצברו בטלפון הזה יימחקו.',
+                        () => {
+                            state.leaderboard = {};
+                            saveLeaderboard();
+                            renderLeaderboard();
+                            showToast('טבלת הניצחונות אופסה!');
+                        }
+                    );
+                });
+
+                // Confirm Modal
+                el('btn-confirm-cancel').addEventListener('click', () => {
+                    el('modal-confirm').classList.add('hidden');
+                    state.confirmAction = null;
+                });
+                el('btn-confirm-yes').addEventListener('click', () => {
+                    el('modal-confirm').classList.add('hidden');
+                    if (typeof state.confirmAction === 'function') state.confirmAction();
+                    state.confirmAction = null;
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
 </body>
 </html>

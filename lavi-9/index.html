@@ -14,11 +14,8 @@
       --card: #ffffff;
       --navy: #111827;
       --yellow: #ffd13b;
-      --yellow-shadow: #d9a400;
       --teal: #18b89b;
-      --teal-shadow: #0d8b74;
       --coral: #ff6b5b;
-      --coral-shadow: #cf4334;
       --sky: #5cc8ff;
       --pink: #ff8ec7;
       --muted: #4b5563;
@@ -37,7 +34,6 @@
       padding: 20px;
       overflow-x: hidden;
     }
-    .num { unicode-bidi: isolate; }
     .wrap {
       width: min(960px, 100%);
       background: var(--card);
@@ -133,15 +129,16 @@
       background: #fff9e6;
       border: 3.5px solid var(--navy);
       border-radius: 26px;
-      padding: 34px 26px;
-      min-height: 170px;
+      padding: 32px 26px;
+      min-height: 160px;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      font-size: clamp(24px, 3.5vw, 38px);
-      line-height: 1.42;
-      font-weight: 900;
+      direction: rtl;
+      font-size: clamp(24px, 3.2vw, 36px);
+      line-height: 1.4;
+      font-weight: 800;
       box-shadow: 0 7px 0 var(--navy);
       margin-bottom: 22px;
     }
@@ -158,7 +155,6 @@
       font-weight: 900;
       font-size: clamp(22px, 3vw, 30px);
       cursor: pointer;
-      color: var(--navy);
     }
     .btn-fact {
       background: var(--teal);
@@ -175,9 +171,11 @@
       padding: 20px 22px;
       border-radius: 20px;
       border: 3px solid var(--navy);
-      font-size: clamp(19px, 2.4vw, 24px);
-      font-weight: 800;
-      line-height: 1.45;
+      direction: rtl;
+      text-align: right;
+      font-size: clamp(19px, 2.3vw, 23px);
+      font-weight: 700;
+      line-height: 1.5;
       display: none;
       box-shadow: 0 5px 0 var(--navy);
     }
@@ -289,7 +287,7 @@
       <div class="end-score" id="finalScore"></div>
       <p class="sub" id="finalMsg"></p>
       <div style="margin-top:20px;">
-        <button class="btn-restart" id="restartBtn" type="button">שחקו שוב מההתחלה</button>
+        <button class="btn-restart" id="restartBtn" type="button">שחקו שוב (ערבוב חדש)</button>
       </div>
     </div>
 
@@ -297,60 +295,71 @@
   </div>
 
   <script>
-    const QUESTIONS = [
+    const BASE_QUESTIONS = [
       {
-        q: 'לביא צייר ציור קיר גדול בחדר שלו של מריו ולואיג\'י בגיל <span class="num">7.5</span>.',
+        q: "לביא צייר בעצמו ציור קיר גדול של מריו ולואיג'י בחדר שלו.",
         isFact: true,
-        note: 'אמת! בזמן המלחמה לביא רצה טפט מריו על הקיר, ואמא הציעה שיצייר על הקיר במקום טפט.'
+        note: "אמת! בזמן המלחמה הוא רצה טפט של מריו, ואמא הציעה שיצייר על הקיר במקום — והוא עשה את זה בגיל 7.5."
       },
       {
-        q: 'בגיל <span class="num">8</span> לביא הרכיב לגו של <span class="num">1,200</span> חלקים לבד.',
+        q: "בגיל 7 לביא הרכיב לגו של 1200 חלקים לבד",
         isFact: true,
-        note: 'אמת! לגו של מריו רוכב על יושי — פרויקט רציני לגמרי.'
+        note: "אמת! הלגו של מריו רוכב על יושי — פרויקט רציני לגמרי."
       },
       {
-        q: 'לביא גר ב-<span class="num">3</span> ערים ב-<span class="num">9</span> שנות חייו: ראשון לציון, קצרין וחריש.',
+        q: "לביא כבר גר ב-3 ערים שונות בחיים שלו.",
         isFact: true,
-        note: 'אמת! מסע של שלוש ערים עד גיל 9.'
+        note: "אמת! ראשון לציון, קצרין וחריש."
       },
       {
-        q: 'ללביא יש אחות בת <span class="num">25</span> שקוראים לה ירין והיא גרה באזור תל אביב.',
+        q: "ללביא יש אחות גדולה.",
         isFact: true,
-        note: 'אמת! אחות גדולה שגרה במרכז.'
+        note: "אמת! קוראים לה ירין, היא בת 25 וגרה באזור תל אביב."
       },
       {
-        q: 'לביא נולד בשם אחר ושינה את השם שלו בגיל <span class="num">5</span>.',
+        q: "לביא נולד בשם אחר והחליף שם בילדות.",
         isFact: false,
-        note: 'פייק! לביא הוא לביא מההתחלה.'
+        note: "פייק! לביא הוא לביא מההתחלה."
       },
       {
-        q: 'לביא יודע לדבר ספרדית שוטפת.',
+        q: "לביא יודע לדבר ספרדית.",
         isFact: false,
-        note: 'פייק! אולי כמה מילים בפיפ"א, אבל לא ספרדית.'
+        note: "פייק! אולי כמה מילים ממשחקים, אבל לא ספרדית."
       },
       {
-        q: 'לביא התחפש ליושי ממריו לפני שנתיים.',
+        q: "לפני שנתיים לביא התחפש ליושי ממריו.",
         isFact: false,
-        note: 'פייק! לביא התחפש שנתיים למריו, לא ליושי.'
+        note: "פייק! שנתיים רצופות הוא התחפש למריו, לא ליושי."
       },
       {
-        q: 'לביא יודע לרכב על רולר בליידס.',
+        q: "לביא יודע לרכב על רולר בליידס.",
         isFact: false,
-        note: 'פייק! על אופניים וקורקינט כן, רולר בליידס — לא.'
+        note: "פייק! על אופניים וקורקינט כן, רולר בליידס — לא."
       },
       {
-        q: 'לביא לא אוהב לאכול שוקולד וסוכריות, ומעדיף ירקות ואוכל אמיתי.',
+        q: "לביא מעדיף ירקות ואוכל אמיתי על פני שוקולד וסוכריות.",
         isFact: true,
-        note: 'אמת! שחקן שמתדלק את עצמו בירקות.'
+        note: "אמת! ממש לא בקטע של ממתקים."
       },
       {
-        q: 'ללביא יש כמה שמות חיבה: לוליש, לול, חמוש ולולו.',
+        q: "הכדורגלן האהוב על לביא הוא רונאלדו.",
         isFact: true,
-        note: 'אמת! לכל מצב יש שם חיבה אחר.'
+        note: "אמת! ו-7 הוא מספר המזל :)"
       }
     ];
 
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    let questions = shuffle(BASE_QUESTIONS);
     let index = 0, score = 0, answered = false, timerEnabled = false, timeLeft = 15, timerId = null;
+
     const qCounter = document.getElementById("qCounter");
     const scoreBadge = document.getElementById("scoreBadge");
     const timerBadge = document.getElementById("timerBadge");
@@ -365,7 +374,7 @@
     function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
     function startTimer() {
       stopTimer();
-      if (!timerEnabled || answered || index >= QUESTIONS.length) return;
+      if (!timerEnabled || answered || index >= questions.length) return;
       timeLeft = 15;
       timerBadge.textContent = `טיימר: ${timeLeft} שנ'`;
       timerId = setInterval(() => {
@@ -381,13 +390,13 @@
       revealBox.className = "reveal";
       nextRow.style.display = "none";
 
-      if (index >= QUESTIONS.length) {
+      if (index >= questions.length) {
         stopTimer();
         gameArea.style.display = "none";
         endArea.style.display = "block";
         progressFill.style.width = "100%";
         qCounter.textContent = "סיום!";
-        document.getElementById("finalScore").textContent = `${score} / ${QUESTIONS.length} נקודות`;
+        document.getElementById("finalScore").textContent = `${score} / ${questions.length} נקודות`;
         document.getElementById("finalMsg").textContent =
           score >= 8 ? "אלופי הכיתה! מכירים את לביא כמו שצריך ⚽"
           : score >= 5 ? "תוצאה יפה מאוד! עוד כמה סיבובים ותהיו מומחים ללביא 🎮"
@@ -396,19 +405,19 @@
         return;
       }
 
-      const item = QUESTIONS[index];
-      qCounter.textContent = `שאלה ${index + 1} / ${QUESTIONS.length}`;
-      progressFill.style.width = `${(index / QUESTIONS.length) * 100}%`;
-      questionText.innerHTML = item.q;
-      nextBtn.textContent = index === QUESTIONS.length - 1 ? "לסיכום המשחק 🎉" : "לשאלה הבאה (רווח)";
+      const item = questions[index];
+      qCounter.textContent = `שאלה ${index + 1} / ${questions.length}`;
+      progressFill.style.width = `${(index / questions.length) * 100}%`;
+      questionText.textContent = item.q;
+      nextBtn.textContent = index === questions.length - 1 ? "לסיכום המשחק 🎉" : "לשאלה הבאה (רווח)";
       startTimer();
     }
 
     function revealAnswer(choice, timedOut = false) {
-      if (answered || index >= QUESTIONS.length) return;
+      if (answered || index >= questions.length) return;
       answered = true;
       stopTimer();
-      const item = QUESTIONS[index];
+      const item = questions[index];
       const ok = !timedOut && choice === item.isFact;
       if (ok) score++;
       scoreBadge.textContent = `ניקוד כיתה: ${score}`;
@@ -423,7 +432,9 @@
     document.getElementById("fakeBtn").onclick = () => revealAnswer(false);
     nextBtn.onclick = () => { index++; renderQuestion(); };
     document.getElementById("restartBtn").onclick = () => {
-      index = 0; score = 0;
+      questions = shuffle(BASE_QUESTIONS);
+      index = 0;
+      score = 0;
       scoreBadge.textContent = "ניקוד כיתה: 0";
       endArea.style.display = "none";
       gameArea.style.display = "block";
@@ -442,7 +453,7 @@
     window.addEventListener("keydown", (e) => {
       if (e.key === "1") revealAnswer(true);
       if (e.key === "2") revealAnswer(false);
-      if ((e.key === " " || e.key === "Enter") && answered && index < QUESTIONS.length) {
+      if ((e.key === " " || e.key === "Enter") && answered && index < questions.length) {
         e.preventDefault(); index++; renderQuestion();
       }
       if (e.key.toLowerCase() === "f") document.getElementById("fsBtn").click();
